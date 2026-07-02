@@ -1,0 +1,16 @@
+# React
+my-app/node_modules/
+my-app/build/
+
+# Python
+web_backend/__pycache__/
+web_backend/**/__pycache__/
+web_backend/**/*.pyc
+web_backend/**/migrations/__pycache__/
+
+# Database (each person runs their own)
+web_backend/**/*.sqlite3
+
+# Environment
+.env
+*.env

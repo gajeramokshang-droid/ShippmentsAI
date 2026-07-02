@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipmentsAI — Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #050d1a;
+      --navy2:      #071428;
+      --panel:      #0b1e35;
+      --panel2:     #0e2540;
+      --cyan:       #00d4ff;
+      --cyan2:      #00fff7;
+      --purple:     #b400ff;
+      --purple2:    #7c3aed;
+      --turq:       #00ffc3;
+      --neon-glow:  0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
+      --purp-glow:  0 0 12px #b400ff88, 0 0 30px #b400ff33;
+      --text:       #c8e6f5;
+      --text-dim:   #6a9bbf;
+      --border:     #1a3a5c;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--navy);
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── ANIMATED GRID BACKGROUND ─── */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridScroll 20s linear infinite;
+    }
+    @keyframes gridScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
+
+    /* Ambient orbs */
+    .orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+    .orb1 { width: 600px; height: 600px; background: rgba(0,212,255,.08); top: -200px; left: -200px; }
+    .orb2 { width: 500px; height: 500px; background: rgba(180,0,255,.07); bottom: -150px; right: -100px; }
+    .orb3 { width: 300px; height: 300px; background: rgba(0,255,195,.05); top: 50%; left: 50%; transform: translate(-50%,-50%); animation: orbPulse 6s ease-in-out infinite; }
+    @keyframes orbPulse { 0%,100% { opacity:.3; transform: translate(-50%,-50%) scale(1); } 50% { opacity:.7; transform: translate(-50%,-50%) scale(1.3); } }
+
+    /* Scan line effect */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
+    }
+
+    /* ─── LAYOUT ─── */
+    .page-wrap {
+      position: relative; z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ─── LEFT PANEL — ROBOT ─── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      position: absolute; top: 30px; left: 40px;
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 4px;
+      text-shadow: var(--neon-glow);
+    }
+    .brand span { color: var(--purple); }
+
+    /* Robot SVG */
+    .robot-wrap {
+      position: relative;
+      width: 260px; height: 320px;
+      margin-bottom: 30px;
+    }
+
+    /* Head */
+    .r-head {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 110px; height: 90px;
+      background: linear-gradient(160deg, #0e2a44 60%, #112f50);
+      border: 2px solid var(--cyan);
+      border-radius: 18px;
+      box-shadow: var(--neon-glow), inset 0 0 20px rgba(0,212,255,.1);
+      animation: headBob 3s ease-in-out infinite;
+    }
+    @keyframes headBob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+
+    /* Eyes */
+    .r-eyes { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
+    .r-eye {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle, #00fff7 0%, #00d4ff 60%, transparent 100%);
+      box-shadow: 0 0 10px #00fff7, 0 0 25px #00d4ff;
+      animation: eyeBlink 4s ease-in-out infinite;
+    }
+    .r-eye.right { animation-delay: .12s; }
+    @keyframes eyeBlink {
+      0%,90%,100% { transform: scaleY(1); }
+      93%,97% { transform: scaleY(.05); }
+    }
+
+    /* Mouth / visor */
+    .r-mouth {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 10px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--purple));
+      box-shadow: var(--purp-glow);
+      animation: mouthPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes mouthPulse {
+      0%,100% { opacity:.6; box-shadow: var(--purp-glow); }
+      50% { opacity:1; box-shadow: 0 0 18px #b400ff, 0 0 40px #b400ff66; }
+    }
+
+    /* Antenna */
+    .r-antenna {
+      position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 28px;
+      background: linear-gradient(to top, var(--cyan), transparent);
+    }
+    .r-antenna-ball {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan), 0 0 30px var(--cyan);
+      animation: antennaPulse 1s ease-in-out infinite;
+    }
+    @keyframes antennaPulse { 0%,100% { transform: translateX(-50%) scale(1); opacity:1; } 50% { transform: translateX(-50%) scale(1.6); opacity:.6; } }
+
+    /* Body */
+    .r-body {
+      position: absolute; top: 98px; left: 50%; transform: translateX(-50%);
+      width: 130px; height: 120px;
+      background: linear-gradient(160deg, #0b1e35 40%, #112f50);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 0 20px rgba(0,212,255,.12);
+    }
+    /* Chest panel */
+    .r-chest-panel {
+      position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+      width: 70px; height: 50px;
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: inset 0 0 10px rgba(0,212,255,.1);
+    }
+    .chest-bar {
+      width: 50px; height: 5px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--turq));
+      box-shadow: 0 0 8px var(--cyan);
+      animation: chestBarAnim 1.2s ease-in-out infinite alternate;
+    }
+    .chest-bar:nth-child(2) { width: 35px; animation-delay: .3s; }
+    .chest-bar:nth-child(3) { width: 45px; animation-delay: .6s; }
+    @keyframes chestBarAnim { 0% { opacity:.5; } 100% { opacity:1; } }
+
+    /* Neck */
+    .r-neck {
+      position: absolute; top: 87px; left: 50%; transform: translateX(-50%);
+      width: 28px; height: 14px;
+      background: var(--panel2);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Arms */
+    .r-arm {
+      position: absolute; top: 108px;
+      width: 32px; height: 90px;
+      background: linear-gradient(180deg, #0e2540, #0b1e35);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .r-arm.left  { left: 28px; transform-origin: top center; animation: armSwingL 3s ease-in-out infinite; }
+    .r-arm.right { right: 28px; transform-origin: top center; animation: armSwingR 3s ease-in-out infinite; }
+    @keyframes armSwingL { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes armSwingR { 0%,100% { transform: rotate(6deg); } 50% { transform: rotate(-6deg); } }
+
+    /* Hands */
+    .r-hand {
+      position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      box-shadow: var(--neon-glow);
+    }
+
+    /* Legs */
+    .r-legs { position: absolute; top: 218px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; }
+    .r-leg {
+      width: 35px; height: 80px;
+      background: linear-gradient(180deg, #0e2540, #0b1e35);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      animation: legWalk 1.2s ease-in-out infinite;
+    }
+    .r-leg:nth-child(2) { animation-delay: .6s; }
+    @keyframes legWalk { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .r-foot {
+      position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+      width: 44px; height: 14px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    /* Energy ring under robot */
+    .r-ring {
+      position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 20px;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid transparent;
+      border-bottom: 2px solid var(--cyan);
+      box-shadow: 0 6px 20px var(--cyan);
+      filter: blur(2px);
+      animation: ringPulse 2s ease-in-out infinite;
+    }
+    @keyframes ringPulse { 0%,100% { opacity:.4; } 50% { opacity:1; } }
+
+    .left-tagline {
+      font-family: 'Orbitron', monospace;
+      font-size: .75rem;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 10px;
+    }
+    .left-tagline span { color: var(--turq); }
+
+    /* Particle dots floating */
+    .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .particle {
+      position: absolute; width: 3px; height: 3px; border-radius: 50%;
+      background: var(--cyan); opacity: 0;
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0%   { opacity: 0; transform: translateY(0) scale(0); }
+      10%  { opacity: .7; }
+      90%  { opacity: .4; }
+      100% { opacity: 0; transform: translateY(-400px) scale(1.5); }
+    }
+
+    /* ─── RIGHT PANEL — FORM ─── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 60px;
+    }
+
+    .form-header {
+      width: 100%;
+      margin-bottom: 36px;
+    }
+    .form-header h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .form-header h1 span { color: var(--cyan); text-shadow: var(--neon-glow); }
+    .form-header p { color: var(--text-dim); font-size: .95rem; letter-spacing: 1px; }
+
+    .form-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(11,30,53,.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 0 40px rgba(0,212,255,.06), 0 20px 60px rgba(0,0,0,.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .form-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+    }
+
+    .form-row { margin-bottom: 20px; position: relative; }
+    .form-row label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; opacity: .6;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .form-row input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      letter-spacing: .5px;
+      outline: none;
+      transition: border-color .3s, box-shadow .3s, background .3s;
+    }
+    .form-row input::placeholder { color: var(--text-dim); opacity: .6; }
+    .form-row input:focus {
+      border-color: var(--cyan);
+      background: rgba(0,212,255,.06);
+      box-shadow: 0 0 0 3px rgba(0,212,255,.1), inset 0 0 12px rgba(0,212,255,.05);
+    }
+    .form-row input:focus + .input-line { width: 100%; }
+    .form-row input:focus ~ .icon { opacity: 1; }
+
+    .strength-meter { margin-top: 8px; }
+    .strength-bar { display: flex; gap: 4px; }
+    .bar-seg {
+      flex: 1; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,.08);
+      transition: background .4s;
+    }
+    .bar-seg.weak   { background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c; }
+    .bar-seg.fair   { background: #ffb700; box-shadow: 0 0 6px #ffb700; }
+    .bar-seg.good   { background: var(--turq); box-shadow: 0 0 6px var(--turq); }
+    .bar-seg.strong { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .strength-label { font-size: .72rem; letter-spacing: 2px; margin-top: 5px; color: var(--text-dim); }
+
+    .show-pass {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-dim);
+      cursor: pointer; font-size: 1rem; transition: color .3s;
+    }
+    .show-pass:hover { color: var(--cyan); }
+
+    .terms-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 24px;
+      font-size: .88rem; color: var(--text-dim); letter-spacing: .5px;
+    }
+    .terms-row input[type="checkbox"] {
+      width: 18px; height: 18px; min-width: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer; margin-top: 2px;
+      padding: 0;
+    }
+    .terms-row a { color: var(--cyan); text-decoration: none; }
+    .terms-row a:hover { text-shadow: var(--neon-glow); }
+
+    .error-msg {
+      color: #ff4d6d; font-size: .8rem; letter-spacing: 1px;
+      margin-top: 5px; display: none;
+    }
+
+    .btn-signup {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border: none; border-radius: 12px;
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .3s;
+      box-shadow: 0 4px 20px rgba(0,212,255,.25), 0 4px 20px rgba(180,0,255,.2);
+    }
+    .btn-signup::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      opacity: 0; transition: opacity .4s;
+    }
+    .btn-signup:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,.4), 0 8px 30px rgba(180,0,255,.3); }
+    .btn-signup:hover::before { opacity: 1; }
+    .btn-signup:active { transform: translateY(0); }
+    .btn-signup span { position: relative; z-index: 1; }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .divider span { font-size: .75rem; letter-spacing: 2px; color: var(--text-dim); }
+
+    .login-link {
+      text-align: center;
+      font-size: .9rem;
+      color: var(--text-dim);
+      letter-spacing: .5px;
+    }
+    .login-link a {
+      color: var(--cyan); font-weight: 600; text-decoration: none;
+      transition: text-shadow .3s;
+    }
+    .login-link a:hover { text-shadow: var(--neon-glow); }
+
+    /* ─── SUCCESS OVERLAY ─── */
+    .success-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--navy);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeOverlay .5s ease forwards;
+    }
+    @keyframes fadeOverlay { from { opacity:0; } to { opacity:1; } }
+
+    .success-robot {
+      position: relative;
+      margin-bottom: 30px;
+      animation: successBounce 1s ease-out .3s both;
+    }
+    @keyframes successBounce {
+      0% { transform: scale(0) rotate(-10deg); }
+      60% { transform: scale(1.1) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Dancing robot */
+    .d-head {
+      width: 80px; height: 65px;
+      background: linear-gradient(160deg, #0e2a44, #112f50);
+      border: 2px solid var(--cyan);
+      border-radius: 14px;
+      margin: 0 auto 0;
+      position: relative;
+      box-shadow: var(--neon-glow);
+      animation: danceHeadBob .6s ease-in-out infinite alternate;
+    }
+    @keyframes danceHeadBob { 0% { transform: rotate(-5deg); } 100% { transform: rotate(5deg); } }
+    .d-eyes { display: flex; justify-content: center; gap: 18px; padding-top: 18px; }
+    .d-eye {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: radial-gradient(circle, #00fff7, #00d4ff);
+      box-shadow: 0 0 10px #00fff7, 0 0 25px #00d4ff;
+      animation: danceEyePulse .4s ease-in-out infinite alternate;
+    }
+    @keyframes danceEyePulse { 0% { transform: scale(1); } 100% { transform: scale(1.3); } }
+    .d-smile {
+      width: 40px; height: 8px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--turq), var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+      margin: 8px auto 0;
+    }
+
+    .d-neck { width: 20px; height: 10px; background: var(--panel2); margin: 0 auto; }
+
+    .d-body-wrap {
+      display: flex; align-items: flex-start; gap: 0;
+      animation: danceSway .5s ease-in-out infinite alternate;
+    }
+    @keyframes danceSway { 0% { transform: rotate(-8deg); } 100% { transform: rotate(8deg); } }
+
+    .d-arm {
+      width: 22px; height: 60px;
+      background: linear-gradient(180deg, #0e2540, #0b1e35);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .d-arm.dl { animation: danceArmL .4s ease-in-out infinite alternate; transform-origin: top; }
+    .d-arm.dr { animation: danceArmR .4s ease-in-out infinite alternate; transform-origin: top; }
+    @keyframes danceArmL { 0% { transform: rotate(-50deg); } 100% { transform: rotate(10deg); } }
+    @keyframes danceArmR { 0% { transform: rotate(50deg); } 100% { transform: rotate(-10deg); } }
+
+    .d-torso {
+      width: 90px; height: 80px;
+      background: linear-gradient(160deg, #0b1e35, #112f50);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,212,255,.15);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .d-chest-light {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle, var(--cyan), transparent);
+      box-shadow: 0 0 20px var(--cyan);
+      animation: chestLightPulse .4s ease-in-out infinite alternate;
+    }
+    @keyframes chestLightPulse { 0% { opacity:.5; transform: scale(1); } 100% { opacity:1; transform: scale(1.2); } }
+
+    .d-legs { display: flex; justify-content: center; gap: 12px; }
+    .d-leg {
+      width: 28px; height: 55px;
+      background: linear-gradient(180deg, #0e2540, #0b1e35);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .d-leg.dl { animation: danceLegL .3s ease-in-out infinite alternate; transform-origin: top; }
+    .d-leg.dr { animation: danceLegR .3s ease-in-out infinite alternate; transform-origin: top; }
+    @keyframes danceLegL { 0% { transform: rotate(-15deg); } 100% { transform: rotate(5deg); } }
+    @keyframes danceLegR { 0% { transform: rotate(15deg); } 100% { transform: rotate(-5deg); } }
+
+    .success-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .confetti-piece {
+      position: absolute; top: -20px;
+      width: 8px; height: 8px;
+      opacity: 0;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+    }
+
+    .success-text {
+      font-family: 'Orbitron', monospace;
+      text-align: center;
+    }
+    .success-text h2 { font-size: 2rem; color: var(--cyan); text-shadow: var(--neon-glow); margin-bottom: 8px; letter-spacing: 3px; }
+    .success-text p { color: var(--text-dim); font-size: 1rem; letter-spacing: 2px; margin-bottom: 24px; }
+    .success-bar {
+      width: 260px; height: 4px;
+      background: rgba(255,255,255,.1);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .success-bar-fill {
+      height: 100%; width: 0;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      box-shadow: var(--neon-glow);
+      transition: width 3s linear;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 800px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="scanlines"></div>
+
+<!-- ═══ PAGE ═══ -->
+<div class="page-wrap">
+
+  <!-- LEFT: Robot panel -->
+  <div class="left-panel">
+    <div class="brand">SHIP<span>AI</span></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="robot-wrap">
+      <div class="r-ring"></div>
+
+      <!-- Antenna -->
+      <div class="r-head">
+        <div class="r-antenna"></div>
+        <div class="r-antenna-ball"></div>
+        <div class="r-eyes">
+          <div class="r-eye left"></div>
+          <div class="r-eye right"></div>
+        </div>
+        <div class="r-mouth"></div>
+      </div>
+
+      <div class="r-neck"></div>
+
+      <div class="r-body">
+        <div class="r-chest-panel">
+          <div class="chest-bar"></div>
+          <div class="chest-bar"></div>
+          <div class="chest-bar"></div>
+        </div>
+      </div>
+
+      <div class="r-arm left"><div class="r-hand"></div></div>
+      <div class="r-arm right"><div class="r-hand"></div></div>
+
+      <div class="r-legs">
+        <div class="r-leg"><div class="r-foot"></div></div>
+        <div class="r-leg"><div class="r-foot"></div></div>
+      </div>
+    </div>
+
+    <div class="left-tagline">INITIATING <span>NEURAL HANDSHAKE</span> …</div>
+  </div>
+
+  <!-- RIGHT: Signup form -->
+  <div class="right-panel">
+    <div class="form-header">
+      <h1>CREATE <span>ACCOUNT</span></h1>
+      <p>Join the next-gen logistics command network</p>
+    </div>
+
+    <div class="form-card">
+      <form id="signupForm" novalidate>
+
+        <div class="form-row">
+          <label for="su-name">Full Name</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="su-name" placeholder="Commander Reyes" autocomplete="off" />
+          </div>
+          <div class="error-msg" id="err-name">Name is required.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="su-email">Email Address</label>
+          <div class="input-wrap">
+            <span class="icon">📡</span>
+            <input type="email" id="su-email" placeholder="cmd@shipai.net" autocomplete="off" />
+          </div>
+          <div class="error-msg" id="err-email">Enter a valid email.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="su-pass">Password</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="su-pass" placeholder="Min. 8 characters" oninput="checkStrength(this.value)" />
+            <button type="button" class="show-pass" onclick="togglePass('su-pass',this)">👁</button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bar">
+              <div class="bar-seg" id="seg1"></div>
+              <div class="bar-seg" id="seg2"></div>
+              <div class="bar-seg" id="seg3"></div>
+              <div class="bar-seg" id="seg4"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">PASSWORD STRENGTH</div>
+          </div>
+          <div class="error-msg" id="err-pass">Password must be at least 8 characters.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="su-confirm">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="icon">🔐</span>
+            <input type="password" id="su-confirm" placeholder="Re-enter password" />
+            <button type="button" class="show-pass" onclick="togglePass('su-confirm',this)">👁</button>
+          </div>
+          <div class="error-msg" id="err-confirm">Passwords do not match.</div>
+        </div>
+
+        <div class="terms-row">
+          <input type="checkbox" id="terms" />
+          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Protocol</a></label>
+        </div>
+        <div class="error-msg" id="err-terms" style="margin-bottom:12px;">You must accept the terms.</div>
+
+        <button type="submit" class="btn-signup"><span>INITIALIZE ACCOUNT</span></button>
+
+        <div class="divider"><span>OR</span></div>
+        <div class="login-link">Already have an account? <a href="login.html">SIGN IN →</a></div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUCCESS OVERLAY ═══ -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-confetti" id="confettiContainer"></div>
+
+  <div class="success-robot">
+    <div class="d-head">
+      <div class="d-eyes"><div class="d-eye"></div><div class="d-eye"></div></div>
+      <div class="d-smile"></div>
+    </div>
+    <div class="d-neck"></div>
+    <div class="d-body-wrap">
+      <div class="d-arm dl"></div>
+      <div class="d-torso"><div class="d-chest-light"></div></div>
+      <div class="d-arm dr"></div>
+    </div>
+    <div class="d-legs">
+      <div class="d-leg dl"></div>
+      <div class="d-leg dr"></div>
+    </div>
+  </div>
+
+  <div class="success-text">
+    <h2>⚡ ACCOUNT CREATED</h2>
+    <p>Neural link established. Launching command center…</p>
+    <div class="success-bar"><div class="success-bar-fill" id="successBarFill"></div></div>
+  </div>
+</div>
+
+<script>
+  /* ── Particles ── */
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      bottom: 0;
+      animation-duration: ${4 + Math.random()*6}s;
+      animation-delay: ${Math.random()*6}s;
+      opacity: 0;
+      background: ${Math.random() > .5 ? 'var(--cyan)' : 'var(--purple)'};
+      width: ${2 + Math.random()*3}px;
+      height: ${2 + Math.random()*3}px;
+    `;
+    container.appendChild(p);
+  }
+
+  /* ── Password toggle ── */
+  function togglePass(id, btn) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  /* ── Password strength ── */
+  function checkStrength(val) {
+    const segs = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3'), document.getElementById('seg4')];
+    const label = document.getElementById('strengthLabel');
+    segs.forEach(s => { s.className = 'bar-seg'; });
+    if (!val) { label.textContent = 'PASSWORD STRENGTH'; return; }
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const classes = ['','weak','fair','good','strong'];
+    const labels  = ['','WEAK','FAIR','GOOD','STRONG ✦'];
+    for (let i = 0; i < score; i++) segs[i].classList.add(classes[score]);
+    label.textContent = labels[score];
+  }
+
+  /* ── Error helpers ── */
+  function showErr(id, show) {
+    document.getElementById(id).style.display = show ? 'block' : 'none';
+  }
+
+  /* ── Form submit ── */
+  document.getElementById('signupForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const name    = document.getElementById('su-name').value.trim();
+    const email   = document.getElementById('su-email').value.trim();
+    const pass    = document.getElementById('su-pass').value;
+    const confirm = document.getElementById('su-confirm').value;
+    const terms   = document.getElementById('terms').checked;
+
+    showErr('err-name',    !name);
+    showErr('err-email',   !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    showErr('err-pass',    pass.length < 8);
+    showErr('err-confirm', pass !== confirm);
+    showErr('err-terms',   !terms);
+
+    if (!name) valid = false;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) valid = false;
+    if (pass.length < 8) valid = false;
+    if (pass !== confirm) valid = false;
+    if (!terms) valid = false;
+
+    if (!valid) return;
+
+    /* Save credentials to localStorage for login check */
+    localStorage.setItem('shipai_user', JSON.stringify({ name, email, password: pass }));
+
+    /* Show success overlay */
+    showSuccess();
+  });
+
+  /* ── Confetti ── */
+  function spawnConfetti() {
+    const colors = ['#00d4ff','#b400ff','#00ffc3','#ffffff','#ffb700'];
+    const c = document.getElementById('confettiContainer');
+    for (let i = 0; i < 80; i++) {
+      const d = document.createElement('div');
+      d.className = 'confetti-piece';
+      const size = 6 + Math.random() * 10;
+      d.style.cssText = `
+        left: ${Math.random()*100}%;
+        width: ${size}px; height: ${size}px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius: ${Math.random() > .5 ? '50%' : '2px'};
+        animation-duration: ${2 + Math.random()*3}s;
+        animation-delay: ${Math.random()*1.5}s;
+        box-shadow: 0 0 6px currentColor;
+      `;
+      c.appendChild(d);
+    }
+  }
+
+  function showSuccess() {
+    const overlay = document.getElementById('successOverlay');
+    overlay.style.display = 'flex';
+    spawnConfetti();
+    setTimeout(() => {
+      const bar = document.getElementById('successBarFill');
+      bar.style.width = '100%';
+    }, 100);
+    setTimeout(() => {
+      window.location.href = 'home.html';
+    }, 3200);
+  }
+</script>
+</body>
+</html>

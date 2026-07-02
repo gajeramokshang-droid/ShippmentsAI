@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipmentsAI &mdash; Shipments</title>
+  <meta name="description" content="Active shipment tracking, live map, and detail view for ShipmentsAI." />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+    :root {
+      --navy:#050d1a; --panel:#0b1e35; --panel2:#0e2540;
+      --cyan:#00d4ff; --cyan2:#00fff7; --purple:#b400ff; --turq:#00ffc3;
+      --text:#c8e6f5; --dim:#6a9bbf;
+      --neon:0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
+      --purp:0 0 12px #b400ff88, 0 0 30px #b400ff33;
+      --border:#1a3a5c;
+    }
+
+    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden}
+    .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);background-size:40px 40px;animation:gridScroll 25s linear infinite}
+    @keyframes gridScroll{100%{background-position:40px 40px}}
+    .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+    .orb1{width:700px;height:700px;background:rgba(0,212,255,.06);top:-300px;left:-200px}
+    .orb2{width:600px;height:600px;background:rgba(180,0,255,.06);bottom:-200px;right:-200px}
+    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
+    /* TOPBAR */
+    .topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(11,30,53,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+    .brand{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;letter-spacing:4px;color:var(--cyan);text-shadow:var(--neon)}
+    .brand span{color:var(--purple)}
+    .topbar-center{display:flex;align-items:center;gap:6px;font-size:.72rem;letter-spacing:2px;color:var(--dim)}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:var(--turq);box-shadow:0 0 8px var(--turq);animation:livePulse 1.4s ease-in-out infinite}
+    @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .topbar-right{display:flex;align-items:center;gap:16px}
+    .topbar-badge{font-size:.72rem;letter-spacing:2px;color:var(--dim);background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.18);border-radius:20px;padding:4px 12px}
+    .topbar-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:var(--neon);cursor:pointer}
+    .btn-logout{font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:2px;padding:7px 16px;background:transparent;border:1px solid rgba(255,77,110,.4);border-radius:8px;color:#ff6b8a;cursor:pointer;transition:all .3s}
+    .btn-logout:hover{background:rgba(255,77,110,.1);border-color:#ff6b8a;box-shadow:0 0 12px rgba(255,77,110,.3)}
+    /* LAYOUT */
+    .page-body{position:relative;z-index:2;display:grid;grid-template-columns:220px 1fr;height:calc(100vh - 60px)}
+    /* SIDEBAR */
+    .sidebar{background:rgba(11,30,53,.8);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto}
+    .sidebar-section-title{font-size:.65rem;letter-spacing:3px;color:var(--dim);padding:0 20px;margin-bottom:8px;margin-top:20px;text-transform:uppercase}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;font-size:.9rem;letter-spacing:1px;color:var(--dim);cursor:pointer;border-left:3px solid transparent;transition:all .25s;text-decoration:none}
+    .nav-item:hover{color:var(--cyan);background:rgba(0,212,255,.05);border-left-color:rgba(0,212,255,.3)}
+    .nav-item.active{color:var(--cyan);background:rgba(0,212,255,.08);border-left-color:var(--cyan)}
+    .nav-item.active .nav-icon{text-shadow:var(--neon)}
+    .nav-badge{margin-left:auto;background:var(--purple);color:#fff;font-size:.62rem;padding:2px 7px;border-radius:10px;box-shadow:var(--purp)}
+    /* CONTENT */
+    .content{overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:20px}
+    /* PAGE HEADER */
+    .page-header{background:rgba(11,30,53,.7);border:1px solid var(--border);border-radius:16px;padding:24px 32px;position:relative;overflow:hidden;backdrop-filter:blur(10px);animation:slideIn .6s cubic-bezier(.22,1,.36,1) both;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .page-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--turq))}
+    @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .page-header h1{font-family:'Orbitron',monospace;font-size:1.3rem;letter-spacing:3px}
+    .page-header h1 span{color:var(--cyan);text-shadow:var(--neon)}
+    .page-header p{color:var(--dim);font-size:.88rem;letter-spacing:1px;margin-top:4px}
+    .header-actions{display:flex;gap:10px}
+    /* BUTTONS */
+    .btn{font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:2px;padding:8px 18px;border-radius:8px;cursor:pointer;transition:all .25s;border:none}
+    .btn-primary{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;box-shadow:0 0 16px rgba(0,212,255,.25)}
+    .btn-primary:hover{box-shadow:0 0 28px rgba(0,212,255,.5);transform:translateY(-2px)}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--dim)}
+    .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+    .btn-danger{background:transparent;border:1px solid rgba(255,77,110,.4);color:#ff6b8a}
+    .btn-danger:hover{background:rgba(255,77,110,.1);border-color:#ff6b8a}
+    .btn-success{background:transparent;border:1px solid rgba(0,255,195,.4);color:var(--turq)}
+    .btn-success:hover{background:rgba(0,255,195,.08);border-color:var(--turq)}
+    /* PANEL */
+    .panel{background:rgba(11,30,53,.75);border:1px solid var(--border);border-radius:14px;overflow:hidden;backdrop-filter:blur(8px)}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+    .panel-title{font-family:'Orbitron',monospace;font-size:.78rem;letter-spacing:2px;color:var(--cyan)}
+    .panel-action{font-size:.72rem;letter-spacing:2px;color:var(--dim);background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;transition:all .25s}
+    .panel-action:hover{border-color:var(--cyan);color:var(--cyan)}
+    /* RESPONSIVE */
+    @media(max-width:750px){.page-body{grid-template-columns:1fr}.sidebar{display:none}}
+    @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+
+    .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .search-box{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:rgba(11,30,53,.8);border:1px solid var(--border);border-radius:10px;padding:0 14px;transition:border-color .25s}
+    .search-box:focus-within{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,212,255,.15)}
+    .search-box input{background:none;border:none;outline:none;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.9rem;letter-spacing:1px;width:100%;padding:10px 0}
+    .search-box input::placeholder{color:var(--dim)}
+    .filter-chip{padding:7px 16px;border-radius:8px;font-size:.75rem;letter-spacing:2px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--dim);transition:all .25s}
+    .filter-chip.active,.filter-chip:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.07)}
+    .shipments-grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
+    .ship-table{width:100%;border-collapse:collapse}
+    .ship-table th{font-size:.68rem;letter-spacing:2px;color:var(--dim);text-align:left;padding:12px 20px 8px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+    .ship-table td{padding:12px 20px;font-size:.87rem;border-bottom:1px solid rgba(26,58,92,.4);transition:background .2s}
+    .ship-table tr:last-child td{border-bottom:none}
+    .ship-table tbody tr{cursor:pointer}
+    .ship-table tbody tr:hover td{background:rgba(0,212,255,.04)}
+    .ship-table tbody tr.selected td{background:rgba(0,212,255,.07)}
+    .status-pill{display:inline-block;padding:3px 10px;border-radius:10px;font-size:.7rem;letter-spacing:1px}
+    .status-pill.transit{background:rgba(0,212,255,.12);color:var(--cyan);border:1px solid rgba(0,212,255,.3)}
+    .status-pill.delivered{background:rgba(0,255,195,.1);color:var(--turq);border:1px solid rgba(0,255,195,.3)}
+    .status-pill.pending{background:rgba(255,183,0,.1);color:#ffb700;border:1px solid rgba(255,183,0,.3)}
+    .status-pill.alert{background:rgba(255,107,138,.1);color:#ff6b8a;border:1px solid rgba(255,107,138,.3)}
+    .risk-badge{font-size:.7rem;letter-spacing:1px;font-weight:600;padding:2px 8px;border-radius:6px}
+    .risk-badge.low{color:var(--turq);background:rgba(0,255,195,.1)}
+    .risk-badge.med{color:#ffb700;background:rgba(255,183,0,.1)}
+    .risk-badge.high{color:#ff6b8a;background:rgba(255,107,138,.1)}
+    .progress-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:4px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:2px}
+    .table-scroll{max-height:calc(100vh - 390px);overflow-y:auto}
+    .table-scroll::-webkit-scrollbar{width:4px}
+    .table-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .stat-card{background:rgba(11,30,53,.8);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center;transition:transform .25s,box-shadow .25s;animation:cardIn .6s cubic-bezier(.22,1,.36,1) both}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,212,255,.1)}
+    .stat-card-val{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;letter-spacing:1px}
+    .stat-card-lbl{font-size:.65rem;letter-spacing:2px;color:var(--dim);margin-top:2px}
+    .right-col{display:flex;flex-direction:column;gap:16px}
+    .detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;padding:40px;text-align:center;color:var(--dim)}
+    .detail-empty .big-icon{font-size:3rem;margin-bottom:16px;opacity:.4}
+    .detail-empty p{font-size:.85rem;letter-spacing:1px;line-height:1.7}
+    .detail-body{padding:20px;animation:fadeIn .3s ease}
+    .detail-id{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:2px;color:var(--cyan);text-shadow:var(--neon);margin-bottom:4px}
+    .detail-dest{font-size:.85rem;color:var(--dim);letter-spacing:1px;margin-bottom:16px}
+    .detail-stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(26,58,92,.4)}
+    .detail-stat:last-of-type{border-bottom:none}
+    .detail-stat-label{font-size:.72rem;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+    .detail-stat-value{font-size:.88rem;font-weight:600;letter-spacing:1px}
+    .detail-actions{display:flex;gap:8px;margin-top:16px}
+    .detail-actions .btn{flex:1;text-align:center;font-size:.58rem;padding:9px 6px}
+    .map-panel{border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+    .map-inner{width:100%;height:230px;background:radial-gradient(ellipse at 60% 40%,rgba(0,212,255,.06),transparent 60%),radial-gradient(ellipse at 20% 70%,rgba(180,0,255,.05),transparent 50%),var(--panel);position:relative;overflow:hidden}
+    .map-inner::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);background-size:28px 28px}
+    .map-label-abs{position:absolute;font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:2px;color:var(--cyan)}
+    .map-svg-full{position:absolute;inset:0;width:100%;height:100%}
+    .route-p{fill:none;stroke-width:1.5;stroke-dasharray:6 4;opacity:.5;animation:dashMove 6s linear infinite}
+    @keyframes dashMove{to{stroke-dashoffset:-100}}
+    .vdot{animation:vPulse 2s ease-in-out infinite}
+    @keyframes vPulse{0%,100%{opacity:1}50%{opacity:.5}}
+    .ping-r{animation:ringP 2.2s ease-out infinite;fill:none;stroke-width:2}
+    @keyframes ringP{0%{r:6;opacity:.8}100%{r:20;opacity:0}}
+    .map-legend-abs{position:absolute;bottom:12px;right:16px;display:flex;flex-direction:column;gap:4px}
+    .leg-item{display:flex;align-items:center;gap:6px;font-size:.65rem;letter-spacing:1px;color:var(--dim)}
+    .leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    @media(max-width:1100px){.shipments-grid{grid-template-columns:1fr}.stat-strip{grid-template-columns:repeat(2,1fr)}}
+
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div><div class="orb orb1"></div><div class="orb orb2"></div><div class="scanlines"></div>
+<div class="topbar">
+  <div class="brand">SHIP<span>AI</span></div>
+  <div class="topbar-center"><div class="live-dot"></div><span>COMMAND CENTER &mdash; LIVE</span></div>
+  <div class="topbar-right">
+    <div class="topbar-badge" id="clock">--:--:--</div>
+    <div class="topbar-avatar" id="avatarInitial">?</div>
+    <button class="btn-logout" onclick="logout()">&#x23FB; LOGOUT</button>
+  </div>
+</div>
+<div class="page-body">
+<nav class="sidebar">
+  <div class="sidebar-section-title">MAIN</div>
+  <a class="nav-item" href="home.html"><span class="nav-icon">&#x1F5A5;&#xFE0F;</span> Dashboard</a>
+  <a class="nav-item active" href="shipments.html"><span class="nav-icon">&#x1F4E6;</span> Shipments <span class="nav-badge">12</span></a>
+  <a class="nav-item" href="#"><span class="nav-icon">&#x1F5FA;&#xFE0F;</span> Live Map</a>
+  <a class="nav-item" href="#"><span class="nav-icon">&#x1F69A;</span> Fleet</a>
+  <div class="sidebar-section-title">ANALYTICS</div>
+  <a class="nav-item" href="analytics.html"><span class="nav-icon">&#x1F4CA;</span> Analytics</a>
+  <a class="nav-item" href="#"><span class="nav-icon">&#x1F916;</span> AI Predictor</a>
+  <a class="nav-item" href="alerts.html"><span class="nav-icon">&#x26A0;&#xFE0F;</span> Alerts <span class="nav-badge">3</span></a>
+  <div class="sidebar-section-title">SYSTEM</div>
+  <a class="nav-item" href="settings.html"><span class="nav-icon">&#x2699;&#xFE0F;</span> Settings</a>
+  <a class="nav-item" href="#"><span class="nav-icon">&#x1F510;</span> Security</a>
+</nav>
+
+  <main class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>&#x1F4E6; ACTIVE <span>SHIPMENTS</span></h1>
+        <p>Real-time tracking across all fleet vehicles &mdash; 12 active, 3 alerts</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="exportBtn">&#x2B07; EXPORT CSV</button>
+        <button class="btn btn-primary">&#xFF0B; NEW SHIPMENT</button>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-card" style="animation-delay:.1s"><div class="stat-card-val" style="color:var(--cyan)">248</div><div class="stat-card-lbl">TOTAL SHIPMENTS</div></div>
+      <div class="stat-card" style="animation-delay:.2s"><div class="stat-card-val" style="color:#ffb700">12</div><div class="stat-card-lbl">IN TRANSIT</div></div>
+      <div class="stat-card" style="animation-delay:.3s"><div class="stat-card-val" style="color:var(--turq)">91</div><div class="stat-card-lbl">DELIVERED TODAY</div></div>
+      <div class="stat-card" style="animation-delay:.4s"><div class="stat-card-val" style="color:#ff6b8a">3</div><div class="stat-card-lbl">DELAYED</div></div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-box">
+        <span>&#x1F50D;</span>
+        <input type="text" id="searchInput" placeholder="Search shipment ID, destination, carrier..."/>
+      </div>
+      <button class="filter-chip active" data-filter="all">ALL</button>
+      <button class="filter-chip" data-filter="transit">IN TRANSIT</button>
+      <button class="filter-chip" data-filter="pending">PENDING</button>
+      <button class="filter-chip" data-filter="delivered">DELIVERED</button>
+      <button class="filter-chip" data-filter="alert">DELAYED</button>
+    </div>
+    <div class="shipments-grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">&#x26A1; LIVE TRACKING TABLE</div>
+            <button class="panel-action" id="refreshBtn">&#x21BB; REFRESH</button>
+          </div>
+          <div class="table-scroll">
+            <table class="ship-table">
+              <thead><tr><th>ID</th><th>ORIGIN &rarr; DEST</th><th>CARRIER</th><th>ETA</th><th>PROGRESS</th><th>STATUS</th><th>RISK</th></tr></thead>
+              <tbody id="shipTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="map-panel">
+          <div class="map-inner">
+            <div class="map-label-abs" style="top:12px;left:16px">&#x1F5FA; LIVE ROUTE MAP &mdash; INDIA FREIGHT NETWORK</div>
+            <svg class="map-svg-full" viewBox="0 0 500 230" preserveAspectRatio="xMidYMid slice">
+              <path class="route-p" d="M80,160 Q180,80 280,110 Q360,130 420,90" style="stroke:var(--cyan)"/>
+              <path class="route-p" d="M120,195 Q220,148 320,165 Q390,178 440,150" style="stroke:var(--turq);animation-delay:-2s"/>
+              <path class="route-p" d="M60,118 Q152,55 256,76" style="stroke:var(--purple);animation-delay:-4s"/>
+              <circle cx="80" cy="160" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="88" y="165" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Mumbai</text>
+              <circle cx="280" cy="110" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="288" y="115" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Hyderabad</text>
+              <circle cx="420" cy="90" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="428" y="95" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Chennai</text>
+              <circle cx="120" cy="195" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="128" y="200" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Pune</text>
+              <circle cx="320" cy="165" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="328" y="170" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Bangalore</text>
+              <circle cx="256" cy="76" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
+              <text x="264" y="81" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Delhi</text>
+              <circle class="vdot" cx="5" cy="5" r="5" fill="var(--cyan)">
+                <animate attributeName="cx" values="80;420" dur="12s" repeatCount="indefinite"/>
+                <animate attributeName="cy" values="160;90" dur="12s" repeatCount="indefinite"/>
+              </circle>
+              <circle class="ping-r" cx="5" cy="5" r="6" stroke="var(--cyan)">
+                <animate attributeName="cx" values="80;420" dur="12s" repeatCount="indefinite"/>
+                <animate attributeName="cy" values="160;90" dur="12s" repeatCount="indefinite"/>
+              </circle>
+              <circle class="vdot" cx="5" cy="5" r="5" fill="var(--turq)">
+                <animate attributeName="cx" values="120;440" dur="18s" repeatCount="indefinite"/>
+                <animate attributeName="cy" values="195;150" dur="18s" repeatCount="indefinite"/>
+              </circle>
+              <circle class="vdot" cx="5" cy="5" r="4" fill="#ff6b8a">
+                <animate attributeName="cx" values="60;256" dur="9s" repeatCount="indefinite"/>
+                <animate attributeName="cy" values="118;76" dur="9s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            <div class="map-legend-abs">
+              <div class="leg-item"><div class="leg-dot" style="background:var(--cyan)"></div>IN TRANSIT</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--turq)"></div>ON SCHEDULE</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#ff6b8a"></div>DELAYED</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">&#x1F4CB; SHIPMENT DETAILS</div>
+            <button class="panel-action" id="closeDetailBtn" style="display:none" onclick="closeDetail()">&#x2715; CLOSE</button>
+          </div>
+          <div class="detail-empty" id="detailEmpty">
+            <div class="big-icon">&#x1F4E6;</div>
+            <p>Select a shipment row<br>to view detailed tracking info</p>
+          </div>
+          <div class="detail-body" id="detailBody" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script>
+
+  function updateClock(){var t=new Date().toLocaleTimeString('en-GB',{hour12:false});document.getElementById('clock').textContent=t;}
+  updateClock();setInterval(updateClock,1000);
+  var stored=localStorage.getItem('shipai_user');
+  if(stored){var u=JSON.parse(stored);document.getElementById('avatarInitial').textContent=u.name.charAt(0).toUpperCase();}
+  function logout(){if(confirm('Terminate session and return to login?'))window.location.href='login.html';}
+
+
+  var shipments=[
+    {id:'#SH-4821',origin:'Pune',dest:'Mumbai Hub',carrier:'BlueDart Express',eta:'2h 14m',progress:72,status:'transit',risk:'low'},
+    {id:'#SH-4820',origin:'Delhi',dest:'Delhi NC',carrier:'DTDC Logistics',eta:'45m',progress:91,status:'transit',risk:'med'},
+    {id:'#SH-4819',origin:'Bengaluru',dest:'Bangalore',carrier:'Delhivery',eta:'Done',progress:100,status:'delivered',risk:'low'},
+    {id:'#SH-4818',origin:'Mumbai',dest:'Chennai Port',carrier:'FedEx India',eta:'4h 02m',progress:28,status:'pending',risk:'med'},
+    {id:'#SH-4817',origin:'Mumbai',dest:'Hyderabad DC',carrier:'Ecom Express',eta:'1h 30m',progress:55,status:'alert',risk:'high'},
+    {id:'#SH-4816',origin:'Chennai',dest:'Coimbatore',carrier:'Shadowfax',eta:'3h 20m',progress:40,status:'transit',risk:'low'},
+    {id:'#SH-4815',origin:'Kolkata',dest:'Bhubaneswar',carrier:'Xpressbees',eta:'5h 10m',progress:18,status:'pending',risk:'med'},
+    {id:'#SH-4814',origin:'Jaipur',dest:'Ahmedabad',carrier:'BlueDart Express',eta:'Done',progress:100,status:'delivered',risk:'low'},
+    {id:'#SH-4813',origin:'Pune',dest:'Nagpur',carrier:'Delhivery',eta:'2h 50m',progress:62,status:'transit',risk:'low'},
+    {id:'#SH-4812',origin:'Delhi',dest:'Lucknow',carrier:'DTDC Logistics',eta:'Done',progress:100,status:'delivered',risk:'low'},
+    {id:'#SH-4811',origin:'Surat',dest:'Vadodara',carrier:'Ecom Express',eta:'55m',progress:87,status:'transit',risk:'low'},
+    {id:'#SH-4810',origin:'Kochi',dest:'Trivandrum',carrier:'FedEx India',eta:'6h 30m',progress:10,status:'alert',risk:'high'},
+  ];
+  var sL={transit:'IN TRANSIT',delivered:'DELIVERED',pending:'PENDING',alert:'DELAYED'};
+  var rL={low:'LOW',med:'MED',high:'HIGH'};
+  var extras={
+    '#SH-4821':{weight:'1,240 kg',temp:'Ambient',vehicle:'VH-14 (Ashok Leyland)',driver:'Rajesh Kumar',coords:'19.07N 72.87E',insurance:'Rs 12.4L'},
+    '#SH-4820':{weight:'780 kg',temp:'Cold Chain',vehicle:'VH-07 (Tata Prima)',driver:'Suresh Yadav',coords:'28.70N 77.10E',insurance:'Rs 8.1L'},
+    '#SH-4819':{weight:'430 kg',temp:'Ambient',vehicle:'VH-22 (Mahindra Blazo)',driver:'Pradeep Singh',coords:'12.97N 77.59E',insurance:'Rs 4.3L'},
+    '#SH-4818':{weight:'2,100 kg',temp:'Ambient',vehicle:'VH-03 (Eicher Pro)',driver:'Kiran Mehta',coords:'19.07N 72.87E',insurance:'Rs 21L'},
+    '#SH-4817':{weight:'950 kg',temp:'Ambient',vehicle:'VH-09 (BharatBenz)',driver:'Amit Sharma',coords:'17.38N 78.48E',insurance:'Rs 9.5L'},
+    '#SH-4816':{weight:'670 kg',temp:'Cold Chain',vehicle:'VH-18 (Tata Ultra)',driver:'Murugan P',coords:'13.08N 80.27E',insurance:'Rs 6.7L'},
+    '#SH-4815':{weight:'1,800 kg',temp:'Ambient',vehicle:'VH-11 (Ashok Leyland)',driver:'Debashis Roy',coords:'22.57N 88.36E',insurance:'Rs 18L'},
+    '#SH-4814':{weight:'340 kg',temp:'Ambient',vehicle:'VH-25 (Mahindra Furio)',driver:'Govind Patel',coords:'23.02N 72.57E',insurance:'Rs 3.4L'},
+    '#SH-4813':{weight:'510 kg',temp:'Ambient',vehicle:'VH-13 (Tata Prima)',driver:'Vijay Patil',coords:'18.52N 73.85E',insurance:'Rs 5.1L'},
+    '#SH-4812':{weight:'890 kg',temp:'Cold Chain',vehicle:'VH-06 (Eicher Pro)',driver:'Rakesh Gupta',coords:'26.84N 80.94E',insurance:'Rs 8.9L'},
+    '#SH-4811':{weight:'290 kg',temp:'Ambient',vehicle:'VH-20 (BharatBenz)',driver:'Hitesh Shah',coords:'21.17N 72.83E',insurance:'Rs 2.9L'},
+    '#SH-4810':{weight:'1,450 kg',temp:'Refrigerated',vehicle:'VH-05 (Tata Ultra)',driver:'Saneesh Kumar',coords:'9.93N 76.26E',insurance:'Rs 14.5L'},
+  };
+  var aF='all',selId=null;
+  var pgColors={transit:'linear-gradient(90deg,var(--cyan),var(--purple))',delivered:'linear-gradient(90deg,var(--turq),var(--cyan))',alert:'linear-gradient(90deg,#ff6b8a,#ffb700)',pending:'linear-gradient(90deg,#ffb700,#ff6b8a)'};
+  function getFiltered(){
+    var q=(document.getElementById('searchInput').value||'').toLowerCase();
+    return shipments.filter(function(s){
+      var mF=aF==='all'||s.status===aF;
+      var mS=!q||s.id.toLowerCase().includes(q)||s.dest.toLowerCase().includes(q)||s.origin.toLowerCase().includes(q)||s.carrier.toLowerCase().includes(q);
+      return mF&&mS;
+    });
+  }
+  function renderTable(data){
+    document.getElementById('shipTableBody').innerHTML=data.map(function(s){
+      return '<tr onclick="selectShipment(\''+s.id+'\')" class="'+(selId===s.id?'selected':'')+'">'+
+        '<td style="font-family:\'Orbitron\',monospace;font-size:.76rem;letter-spacing:1px;color:var(--cyan)">'+s.id+'</td>'+
+        '<td>'+s.origin+' &rarr; '+s.dest+'</td>'+
+        '<td style="color:var(--dim);font-size:.82rem">'+s.carrier+'</td>'+
+        '<td style="font-family:\'Orbitron\',monospace;font-size:.78rem">'+s.eta+'</td>'+
+        '<td style="min-width:90px"><div style="font-size:.68rem;color:var(--dim)">'+s.progress+'%</div><div class="progress-bar"><div class="progress-fill" style="width:'+s.progress+'%;background:'+pgColors[s.status]+'"></div></div></td>'+
+        '<td><span class="status-pill '+s.status+'">'+sL[s.status]+'</span></td>'+
+        '<td><span class="risk-badge '+s.risk+'">'+rL[s.risk]+'</span></td>'+
+        '</tr>';
+    }).join('');
+  }
+  function refresh(){renderTable(getFiltered());}
+  document.querySelectorAll('.filter-chip').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.filter-chip').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');aF=btn.dataset.filter;refresh();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input',refresh);
+  document.getElementById('refreshBtn').addEventListener('click',function(){
+    var b=document.getElementById('refreshBtn');b.innerHTML='&#x21BB; SYNCING...';
+    setTimeout(function(){b.innerHTML='&#x21BB; REFRESH';refresh();},800);
+  });
+  function selectShipment(id){
+    selId=id;var s=shipments.find(function(x){return x.id===id;});var e=extras[id]||{};
+    document.getElementById('detailEmpty').style.display='none';
+    document.getElementById('closeDetailBtn').style.display='block';
+    var b=document.getElementById('detailBody');b.style.display='block';
+    var rows=[['ETA',s.eta==='Done'?'&#x2705; Delivered':s.eta],['Carrier',s.carrier],['Vehicle',e.vehicle||'N/A'],['Driver',e.driver||'N/A'],['Weight',e.weight||'N/A'],['Temp',e.temp||'N/A'],['GPS',e.coords||'N/A'],['Insurance',e.insurance||'N/A']];
+    b.innerHTML='<div class="detail-id">'+s.id+'</div>'+
+      '<div class="detail-dest">'+s.origin+' &rarr; '+s.dest+'</div>'+
+      '<div style="margin-bottom:14px"><span class="status-pill '+s.status+'">'+sL[s.status]+'</span> &nbsp;<span class="risk-badge '+s.risk+'">'+rL[s.risk]+' RISK</span></div>'+
+      '<div style="margin-bottom:14px"><div style="font-size:.7rem;color:var(--dim);margin-bottom:5px">PROGRESS &mdash; '+s.progress+'%</div><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:'+s.progress+'%;background:'+pgColors[s.status]+'"></div></div></div>'+
+      rows.map(function(r){return '<div class="detail-stat"><span class="detail-stat-label">'+r[0]+'</span><span class="detail-stat-value">'+r[1]+'</span></div>';}).join('')+
+      '<div class="detail-actions"><button class="btn btn-primary">&#x1F4CD; TRACK</button><button class="btn btn-ghost">&#x2709; NOTIFY</button><button class="btn btn-danger">&#x26A0; FLAG</button></div>';
+    refresh();
+  }
+  function closeDetail(){selId=null;document.getElementById('detailEmpty').style.display='flex';document.getElementById('detailBody').style.display='none';document.getElementById('closeDetailBtn').style.display='none';refresh();}
+  document.getElementById('exportBtn').addEventListener('click',function(){
+    var rows=[['ID','Origin','Dest','Carrier','ETA','Progress','Status','Risk']].concat(shipments.map(function(s){return[s.id,s.origin,s.dest,s.carrier,s.eta,s.progress+'%',sL[s.status],rL[s.risk]];}));
+    var csv=rows.map(function(r){return r.join(',');}).join('\n');
+    var a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='shipments.csv';a.click();
+  });
+  refresh();
+
+</script>
+</body>
+</html>

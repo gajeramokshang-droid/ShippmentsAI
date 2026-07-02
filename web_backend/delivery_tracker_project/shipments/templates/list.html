@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shipment List</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            margin:40px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            border:1px solid #ccc;
+            padding:10px;
+            text-align:center;
+        }
+
+        th{
+            background:#007bff;
+            color:white;
+        }
+
+        h1{
+            text-align:center;
+        }
+    </style>
+
+</head>
+<body>
+
+<h1>Shipment List</h1>
+
+<table>
+
+<tr>
+    <th>Tracking Number</th>
+    <th>Sender</th>
+    <th>Receiver</th>
+    <th>Pickup Address</th>
+    <th>Delivery Address</th>
+    <th>Status</th>
+</tr>
+
+{% for shipment in shipments %}
+
+<tr>
+
+<td>{{ shipment.tracking_number }}</td>
+
+<td>{{ shipment.sender_name }}</td>
+
+<td>{{ shipment.receiver_name }}</td>
+
+<td>{{ shipment.pickup_address }}</td>
+
+<td>{{ shipment.delivery_address }}</td>
+
+<td>{{ shipment.status }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
