@@ -1,0 +1,203 @@
+/* ============================================================
+   LOGIN VIEW — ShipAI Sci-Fi Design
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap');
+
+/* ─── LAYOUT ─── */
+.li-page-wrap {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+/* ─── CARD ─── */
+.li-login-card {
+  width: 100%; max-width: 460px;
+  background: rgba(11,30,53,.75); backdrop-filter: blur(24px);
+  border: 1px solid var(--border); border-radius: 24px;
+  padding: 48px 44px;
+  box-shadow: 0 0 60px rgba(0,212,255,.06), 0 30px 80px rgba(0,0,0,.5);
+  position: relative; overflow: hidden;
+  animation: liCardIn .6s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes liCardIn {
+  from { opacity:0; transform: translateY(30px) scale(.97); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+.li-login-card.shaking { animation: liShake .4s ease; }
+@keyframes liShake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-10px); }
+  40%     { transform: translateX(10px); }
+  60%     { transform: translateX(-8px); }
+  80%     { transform: translateX(8px); }
+}
+
+.li-login-card::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+}
+.li-login-card::after {
+  content: '';
+  position: absolute; bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+}
+
+/* Corner accents */
+.li-corner { position: absolute; width: 16px; height: 16px; }
+.li-corner.tl { top:10px; left:10px; border-top:2px solid var(--cyan); border-left:2px solid var(--cyan); }
+.li-corner.tr { top:10px; right:10px; border-top:2px solid var(--cyan); border-right:2px solid var(--cyan); }
+.li-corner.bl { bottom:10px; left:10px; border-bottom:2px solid var(--purple); border-left:2px solid var(--purple); }
+.li-corner.br { bottom:10px; right:10px; border-bottom:2px solid var(--purple); border-right:2px solid var(--purple); }
+
+/* Scan line */
+.li-scan-line {
+  position: absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(90deg, transparent 0%, var(--cyan) 50%, transparent 100%);
+  transform: translateY(-3px); pointer-events: none;
+}
+.li-scan-line.active { animation: liScanDown 1.2s ease forwards; }
+@keyframes liScanDown {
+  0%   { transform: translateY(0); opacity:1; }
+  100% { transform: translateY(600px); opacity:0; }
+}
+
+/* ─── LOGO ─── */
+.li-logo-area { text-align: center; margin-bottom: 36px; }
+.li-logo-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(0,212,255,.15), rgba(180,0,255,.15));
+  border: 1px solid var(--border); font-size: 2rem; margin-bottom: 14px;
+  box-shadow: var(--neon-glow), var(--purp-glow);
+  animation: liIconGlow 8s linear infinite;
+}
+@keyframes liIconGlow {
+  0%,100% { box-shadow: var(--neon-glow); }
+  50%     { box-shadow: var(--purp-glow); }
+}
+.li-logo-area h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.6rem; font-weight: 700; letter-spacing: 3px; color: #fff;
+}
+.li-logo-area h1 span { color: var(--cyan); text-shadow: var(--neon-glow); }
+.li-logo-area p { margin-top: 8px; font-size: .85rem; letter-spacing: 2px; color: var(--text-dim); }
+
+/* ─── STATUS TICKER ─── */
+.li-status-ticker {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,212,255,.05); border: 1px solid rgba(0,212,255,.15);
+  border-radius: 8px; padding: 8px 14px; margin-bottom: 28px;
+  font-size: .75rem; letter-spacing: 2px; color: var(--text-dim); overflow: hidden;
+}
+.li-status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--turq); box-shadow: 0 0 8px var(--turq);
+  animation: liDotPulse 1.4s ease-in-out infinite; flex-shrink: 0;
+}
+@keyframes liDotPulse { 0%,100% { opacity:1; transform: scale(1); } 50% { opacity:.4; transform: scale(.7); } }
+.li-ticker-text {
+  white-space: nowrap;
+  animation: liTickerScroll 12s linear infinite;
+}
+@keyframes liTickerScroll {
+  0%   { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* ─── ALERTS ─── */
+.li-alert-msg {
+  border-radius: 8px; padding: 12px 16px;
+  font-size: .85rem; letter-spacing: 1px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.li-alert-msg.error   { background: rgba(255,77,110,.1); border: 1px solid rgba(255,77,110,.4); color: #ff6b8a; }
+.li-alert-msg.success { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.3);  color: var(--cyan); }
+
+/* ─── FORM ─── */
+.li-form-row { margin-bottom: 22px; }
+.li-form-row label {
+  display: block; font-size: .76rem; font-weight: 600;
+  letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase;
+}
+.li-input-wrap { position: relative; }
+.li-input-wrap .li-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 1rem; opacity: .55; pointer-events: none; transition: opacity .3s;
+}
+.li-form-row input {
+  width: 100%; padding: 14px 14px 14px 42px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem; letter-spacing: .5px; outline: none;
+  transition: border-color .3s, box-shadow .3s, background .3s;
+}
+.li-form-row input::placeholder { color: var(--text-dim); opacity: .5; }
+.li-form-row input:focus {
+  border-color: var(--cyan); background: rgba(0,212,255,.06);
+  box-shadow: 0 0 0 3px rgba(0,212,255,.1), inset 0 0 12px rgba(0,212,255,.05);
+}
+
+.li-show-pass {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-dim);
+  cursor: pointer; font-size: 1rem; transition: color .3s;
+}
+.li-show-pass:hover { color: var(--cyan); }
+
+.li-form-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.li-remember-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--text-dim); }
+.li-remember-row input[type="checkbox"] { accent-color: var(--cyan); width: 16px; height: 16px; cursor: pointer; }
+.li-forgot-link { font-size: .82rem; letter-spacing: 1px; color: var(--cyan); text-decoration: none; transition: text-shadow .3s; }
+.li-forgot-link:hover { text-shadow: var(--neon-glow); }
+
+/* ─── BUTTON ─── */
+.li-btn-login {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--purple), var(--cyan));
+  border: none; border-radius: 12px; color: #fff;
+  font-family: 'Orbitron', monospace; font-size: .84rem; font-weight: 700;
+  letter-spacing: 3px; cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .3s;
+  box-shadow: 0 4px 20px rgba(180,0,255,.25), 0 4px 20px rgba(0,212,255,.2);
+}
+.li-btn-login::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  opacity: 0; transition: opacity .4s;
+}
+.li-btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(180,0,255,.4), 0 8px 30px rgba(0,212,255,.3); }
+.li-btn-login:hover::before { opacity: 1; }
+.li-btn-login:active { transform: translateY(0); }
+.li-btn-login:disabled { opacity:.7; cursor: not-allowed; transform: none; }
+.li-btn-login span { position: relative; z-index: 1; }
+
+.li-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+.li-divider::before, .li-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.li-divider span { font-size: .75rem; letter-spacing: 2px; color: var(--text-dim); }
+
+.li-signup-link { text-align: center; font-size: .9rem; color: var(--text-dim); letter-spacing: .5px; }
+.li-signup-link a { color: var(--turq); font-weight: 600; text-decoration: none; transition: text-shadow .3s; }
+.li-signup-link a:hover { text-shadow: 0 0 10px var(--turq); }
+
+/* ─── MATRIX RAIN ─── */
+.li-matrix-col {
+  position: fixed; top: 0;
+  font-family: 'Orbitron', monospace; font-size: .65rem;
+  color: rgba(0,212,255,.15); writing-mode: vertical-lr;
+  animation: liMatrixFall linear infinite;
+  pointer-events: none; z-index: 0; letter-spacing: 4px;
+}
+@keyframes liMatrixFall {
+  0%   { transform: translateY(-100%); opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  100% { transform: translateY(100vh); opacity:0; }
+}
+
+@media (max-width: 500px) {
+  .li-login-card { padding: 36px 24px; }
+}
