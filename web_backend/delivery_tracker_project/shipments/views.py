@@ -52,9 +52,15 @@ def api_shipments(request):
         from django.utils.dateparse import parse_datetime
         try:
             body = json.loads(request.body)
-            planned_eta_raw = body.get('planned_eta') or body.get('plannedETA')
-            planned_eta = parse_datetime(planned_eta_raw) if planned_eta_raw else None
+# request.body: This is the raw data that a user typed into a form or sent via an API (like Postman or a frontend mobile/web app).
 
+# json.loads(...): This turns that raw text into a Python dictionary.
+
+# So, body is just a standard Python dictionary sitting in your computer's temporary memory. It has absolutely no connection to your database yet.
+
+            planned_eta_raw = body.get('planned_eta') or body.get('plannedETA')   #(accounting for different naming conventions like snake_case or camelCase).
+            planned_eta = parse_datetime(planned_eta_raw) if planned_eta_raw else None
+#Parsing: Django requires actual Python datetime objects to store timestamps in a database. parse_datetime() converts an ISO timestamp string (like "2026-07-02T20:30:00") into a proper datetime object. If no ETA was provided, it defaults to None.
             shipment = Shipment.objects.create(
                 tracking_number  = body.get('bookingId', '').strip(),
                 sender_name      = body.get('sender', 'Unknown').strip(),
@@ -64,6 +70,7 @@ def api_shipments(request):
                 status           = body.get('status', 'Pending'),
                 planned_eta      = planned_eta,
             )
+           #upperone This interacts with the database via Django's ORM to map the JSON keys to your Shipment database columns Shipment.objects.create(...): This is the step that finally takes that data and saves it into your database.
             return JsonResponse({
                 "success":     True,
                 "id":          shipment.tracking_number,
@@ -77,7 +84,7 @@ def api_shipments(request):
         except Exception as ex:
             return JsonResponse({"success": False, "error": str(ex)}, status=400)
 
-    # GET — auto-check delays, then return all shipments
+    # GET — auto-check delays, then return all shipments as JSON to the Map
     shipments = Shipment.objects.all()
 
     # Run delay detection on every shipment before sending to frontend
