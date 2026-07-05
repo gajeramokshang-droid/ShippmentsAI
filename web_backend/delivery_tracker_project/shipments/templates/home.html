@@ -499,12 +499,8 @@
               <th>RISK</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>#SH-4821</td><td>Mumbai Hub</td><td>2h 14m</td><td><span class="status-pill transit">IN TRANSIT</span></td><td style="color:var(--turq)">LOW</td></tr>
-            <tr><td>#SH-4820</td><td>Delhi NC</td><td>45m</td><td><span class="status-pill transit">IN TRANSIT</span></td><td style="color:#ffb700">MED</td></tr>
-            <tr><td>#SH-4819</td><td>Bangalore</td><td>—</td><td><span class="status-pill delivered">DELIVERED</span></td><td style="color:var(--turq)">NONE</td></tr>
-            <tr><td>#SH-4818</td><td>Chennai Port</td><td>4h 02m</td><td><span class="status-pill pending">PENDING</span></td><td style="color:#ffb700">MED</td></tr>
-            <tr><td>#SH-4817</td><td>Hyderabad DC</td><td>1h 30m</td><td><span class="status-pill alert">DELAYED</span></td><td style="color:#ff6b8a">HIGH</td></tr>
+          <tbody id="liveShipmentsBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--dim);padding:20px;letter-spacing:1px">⟳ Loading live shipments…</td></tr>
           </tbody>
         </table>
       </div>
@@ -550,22 +546,22 @@
             <div class="alert-item">
               <div class="alert-dot high"></div>
               <div class="alert-content">
-                <div class="alert-title">#SH-4817 Route Anomaly</div>
-                <div class="alert-time">2 MIN AGO · HIGH</div>
+                <div class="alert-title" id="alert1Title">Loading…</div>
+                <div class="alert-time" id="alert1Time">—</div>
               </div>
             </div>
             <div class="alert-item">
               <div class="alert-dot medium"></div>
               <div class="alert-content">
-                <div class="alert-title">Traffic spike: NH-48 corridor</div>
-                <div class="alert-time">18 MIN AGO · MEDIUM</div>
+                <div class="alert-title" id="alert2Title">Loading…</div>
+                <div class="alert-time" id="alert2Time">—</div>
               </div>
             </div>
             <div class="alert-item">
               <div class="alert-dot low"></div>
               <div class="alert-content">
-                <div class="alert-title">Vehicle VH-09 maintenance due</div>
-                <div class="alert-time">1 HR AGO · LOW</div>
+                <div class="alert-title" id="alert3Title">Loading…</div>
+                <div class="alert-time" id="alert3Time">—</div>
               </div>
             </div>
           </div>
@@ -610,6 +606,78 @@
   animateCounter(document.getElementById('kpi2'), 91, '', 1000);
   animateCounter(document.getElementById('kpi3'), 34, '', 800);
   animateCounter(document.getElementById('kpi4'), 96, '%', 1400);
+
+  /* ── Fetch REAL data from Django and update everything ── */
+  fetch('/api/analytics/')
+    .then(r => r.json())
+    .then(data => {
+      // Update KPI cards with real numbers
+      animateCounter(document.getElementById('kpi1'), data.total,        '',  1200);
+      animateCounter(document.getElementById('kpi2'), data.delivered,    '',  1000);
+      animateCounter(document.getElementById('kpi3'), data.in_transit,   '',  800);
+      animateCounter(document.getElementById('kpi4'), data.on_time_rate, '%', 1400);
+    })
+    .catch(() => {
+      // Backend offline — keep defaults silently
+    });
+
+  /* ── Fetch REAL live shipments for the table ── */
+  fetch('/api/shipments/')
+    .then(r => r.json())
+    .then(data => {
+      const shipments = (data.shipments || []).slice(0, 5); // show latest 5
+      const statusMap = {
+        'In Transit':       ['transit',   'IN TRANSIT', 'var(--turq)',   'LOW'],
+        'Out for Delivery': ['transit',   'OUT FOR DEL','var(--turq)',   'LOW'],
+        'Pending':          ['pending',   'PENDING',    '#ffb700',       'MED'],
+        'Delayed':          ['alert',     'DELAYED',    '#ff6b8a',       'HIGH'],
+        'Delivered':        ['delivered', 'DELIVERED',  'var(--turq)',   'NONE'],
+      };
+      const tbody = document.getElementById('liveShipmentsBody');
+      if (!shipments.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:20px">No shipments yet — add one from the Shipments page</td></tr>';
+        return;
+      }
+      tbody.innerHTML = shipments.map(s => {
+        const [cls, label, riskColor, risk] = statusMap[s.status] || ['pending','UNKNOWN','#999','N/A'];
+        return `<tr>
+          <td style="font-family:monospace;color:var(--cyan)">${s.id}</td>
+          <td>${s.destination}</td>
+          <td style="font-family:'Orbitron',monospace;font-size:.78rem">${s.planned_eta ? '—' : '—'}</td>
+          <td><span class="status-pill ${cls}">${label}</span></td>
+          <td style="color:${riskColor};font-weight:600">${risk}</td>
+        </tr>`;
+      }).join('');
+    })
+    .catch(() => {});
+
+  /* ── Fetch REAL alerts ── */
+  fetch('/api/alerts/')
+    .then(r => r.json())
+    .then(data => {
+      const alerts = data.alerts || [];
+      const critical = alerts.filter(a => a.level === 'critical');
+      const warning  = alerts.filter(a => a.level === 'warning');
+
+      // Update the 3 alert slots
+      const slots = [
+        { title: 'alert1Title', time: 'alert1Time', item: critical[0] || warning[0] },
+        { title: 'alert2Title', time: 'alert2Time', item: critical[1] || warning[1] },
+        { title: 'alert3Title', time: 'alert3Time', item: warning[0] || critical[0]  },
+      ];
+      slots.forEach(slot => {
+        if (slot.item) {
+          document.getElementById(slot.title).textContent = slot.item.title;
+          document.getElementById(slot.time).textContent  =
+            slot.item.level === 'critical' ? 'NOW · HIGH' :
+            slot.item.level === 'warning'  ? 'RECENT · MEDIUM' : 'INFO · LOW';
+        } else {
+          document.getElementById(slot.title).textContent = 'No active alerts';
+          document.getElementById(slot.time).textContent  = 'ALL CLEAR';
+        }
+      });
+    })
+    .catch(() => {});
 
   /* ── Gauge animation ── */
   setTimeout(() => {

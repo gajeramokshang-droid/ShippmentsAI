@@ -13,4 +13,6 @@ urlpatterns = [
     path('live-map/', views.live_map, name='live_map'),
     # JSON API consumed by the React frontend LiveMapView
     path('api/shipments/', views.api_shipments, name='api_shipments'),
+    path('api/alerts/',    views.api_alerts,    name='api_alerts'),
+    path('api/analytics/', views.api_analytics, name='api_analytics'),
 ]

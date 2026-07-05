@@ -107,3 +107,87 @@ def api_shipments(request):
         for s in shipments
     ]
     return JsonResponse({"shipments": data}, safe=False)
+
+
+
+
+# "We built a custom REST API using Django. It has two endpoints — a GET endpoint that returns all shipments as JSON with automatic delay detection, 
+# and a POST endpoint that accepts new shipment data from the frontend form and saves it to the SQLite database. The API is consumed by both the Django template pages and the React frontend."
+
+
+def api_alerts(request):
+    """
+    GET /api/alerts/
+    Returns all DELAYED shipments as alert cards for alerts.html.
+    Each delayed shipment becomes one alert entry.
+    """
+    # Auto-check delays first so statuses are up to date
+    all_shipments = Shipment.objects.all()
+    for s in all_shipments:
+        s.auto_update_delay()
+
+    delayed = Shipment.objects.filter(status='Delayed')
+    pending = Shipment.objects.filter(status='Pending')
+
+    alerts_data = []
+
+    # Delayed shipments → critical alerts
+    for s in delayed:
+        alerts_data.append({
+            "id":          s.tracking_number,
+            "title":       f"{s.tracking_number} — Delivery Delayed",
+            "meta":        f"DESTINATION: {s.delivery_address}  ·  HIGH PRIORITY  ·  SHIPMENT",
+            "desc":        f"Shipment from {s.pickup_address} to {s.delivery_address} has missed its planned ETA. "
+                           f"Receiver: {s.receiver_name}. Immediate action required.",
+            "level":       "critical",
+            "destination": s.delivery_address,
+            "origin":      s.pickup_address,
+            "receiver":    s.receiver_name,
+            "resolved":    False,
+        })
+
+    # Pending shipments → warning alerts
+    for s in pending:
+        alerts_data.append({
+            "id":          s.tracking_number,
+            "title":       f"{s.tracking_number} — Awaiting Dispatch",
+            "meta":        f"DESTINATION: {s.delivery_address}  ·  MEDIUM PRIORITY  ·  SHIPMENT",
+            "desc":        f"Shipment from {s.pickup_address} to {s.delivery_address} is still pending pickup. "
+                           f"Receiver: {s.receiver_name}.",
+            "level":       "warning",
+            "destination": s.delivery_address,
+            "origin":      s.pickup_address,
+            "receiver":    s.receiver_name,
+            "resolved":    False,
+        })
+
+    return JsonResponse({"alerts": alerts_data, "total": len(alerts_data)}, safe=False)
+
+
+def api_analytics(request):
+    """
+    GET /api/analytics/
+    Returns real shipment counts from the database for analytics.html KPI cards.
+    """
+    # Auto-check delays before computing stats
+    for s in Shipment.objects.all():
+        s.auto_update_delay()
+
+    total     = Shipment.objects.count()
+    delivered = Shipment.objects.filter(status='Delivered').count()
+    delayed   = Shipment.objects.filter(status='Delayed').count()
+    transit   = Shipment.objects.filter(status='In Transit').count()
+    pending   = Shipment.objects.filter(status='Pending').count()
+    out_del   = Shipment.objects.filter(status='Out for Delivery').count()
+
+    on_time_rate = round((delivered / total * 100), 1) if total > 0 else 0
+
+    return JsonResponse({
+        "total":         total,
+        "delivered":     delivered,
+        "delayed":       delayed,
+        "in_transit":    transit,
+        "pending":       pending,
+        "out_delivery":  out_del,
+        "on_time_rate":  on_time_rate,
+    })

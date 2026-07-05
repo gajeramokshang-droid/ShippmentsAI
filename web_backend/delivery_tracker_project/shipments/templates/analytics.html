@@ -150,7 +150,7 @@
         <span class="nav-icon">📦</span> Shipments
     </a>
 
-    <a class="nav-item" href="#">
+    <a class="nav-item" href="{% url 'live_map' %}">
         <span class="nav-icon">🗺️</span> Live Map
     </a>
 
@@ -199,24 +199,24 @@
     <!-- KPI Row -->
     <div class="analytics-grid">
       <div class="kpi-card" style="--card-accent:var(--cyan);animation-delay:.1s">
-        <div class="kpi-top"><div class="kpi-icon">&#x1F4E6;</div><span class="kpi-change up">&#x25B2; 8.2%</span></div>
-        <div class="kpi-value" id="ak1">0</div><div class="kpi-label">SHIPMENTS THIS MONTH</div>
+        <div class="kpi-top"><div class="kpi-icon">&#x1F4E6;</div><span class="kpi-change up" id="ak1chg">&#x25B2; LIVE</span></div>
+        <div class="kpi-value" id="ak1">0</div><div class="kpi-label">TOTAL SHIPMENTS</div>
         <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline class="spark-path" points="0,30 15,22 28,26 42,14 58,18 72,8 85,12 100,4"/><polygon class="spark-area" points="0,30 15,22 28,26 42,14 58,18 72,8 85,12 100,4 100,36 0,36"/></svg>
       </div>
       <div class="kpi-card" style="--card-accent:var(--turq);animation-delay:.2s">
-        <div class="kpi-top"><div class="kpi-icon">&#x26A1;</div><span class="kpi-change up">&#x25B2; 3.1%</span></div>
+        <div class="kpi-top"><div class="kpi-icon">&#x26A1;</div><span class="kpi-change up" id="ak2chg">&#x25B2; LIVE</span></div>
         <div class="kpi-value" id="ak2">0%</div><div class="kpi-label">ON-TIME DELIVERY RATE</div>
         <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline class="spark-path" style="stroke:var(--turq)" points="0,28 20,20 38,24 55,10 70,14 88,6 100,2"/><polygon class="spark-area" style="fill:var(--turq)" points="0,28 20,20 38,24 55,10 70,14 88,6 100,2 100,36 0,36"/></svg>
       </div>
       <div class="kpi-card" style="--card-accent:var(--purple);animation-delay:.3s">
-        <div class="kpi-top"><div class="kpi-icon">&#x26FD;</div><span class="kpi-change up">&#x25B2; 12.5%</span></div>
-        <div class="kpi-value" id="ak3">0L</div><div class="kpi-label">FUEL SAVED THIS MONTH</div>
+        <div class="kpi-top"><div class="kpi-icon">&#x1F69A;</div><span class="kpi-change up" id="ak3chg">&#x25B2; LIVE</span></div>
+        <div class="kpi-value" id="ak3">0</div><div class="kpi-label">IN TRANSIT</div>
         <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline class="spark-path" style="stroke:var(--purple)" points="0,24 14,18 30,22 48,12 62,16 78,8 95,4 100,6"/><polygon class="spark-area" style="fill:var(--purple)" points="0,24 14,18 30,22 48,12 62,16 78,8 95,4 100,6 100,36 0,36"/></svg>
       </div>
-      <div class="kpi-card" style="--card-accent:#ffb700;animation-delay:.4s">
-        <div class="kpi-top"><div class="kpi-icon">&#x23F1;</div><span class="kpi-change up">&#x25B2; 7.8%</span></div>
-        <div class="kpi-value" id="ak4">0h</div><div class="kpi-label">HOURS SAVED (AI ROUTING)</div>
-        <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline class="spark-path" style="stroke:#ffb700" points="0,22 16,14 32,18 50,8 66,12 82,4 100,2"/><polygon class="spark-area" style="fill:#ffb700" points="0,22 16,14 32,18 50,8 66,12 82,4 100,2 100,36 0,36"/></svg>
+      <div class="kpi-card" style="--card-accent:#ff4d4f;animation-delay:.4s">
+        <div class="kpi-top"><div class="kpi-icon">&#x26A0;</div><span class="kpi-change down" id="ak4chg">&#x25BC; LIVE</span></div>
+        <div class="kpi-value" id="ak4">0</div><div class="kpi-label">DELAYED SHIPMENTS</div>
+        <svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline class="spark-path" style="stroke:#ff4d4f" points="0,22 16,14 32,18 50,8 66,12 82,4 100,2"/><polygon class="spark-area" style="fill:#ff4d4f" points="0,22 16,14 32,18 50,8 66,12 82,4 100,2 100,36 0,36"/></svg>
       </div>
     </div>
 
@@ -435,6 +435,28 @@
     var iv=setInterval(function(){start=Math.min(start+step,target);el.textContent=Math.floor(start)+suf;if(start>=target)clearInterval(iv);},16);
   }
   counter('ak1',1567,'',1200);counter('ak2',96,'%',1000);counter('ak3',3840,'L',1400);counter('ak4',1248,'h',1200);
+
+  /* ── Fetch REAL analytics from Django database ── */
+  fetch('/api/analytics/')
+    .then(r => r.json())
+    .then(data => {
+      // Animate the KPI cards with real numbers
+      counter('ak1', data.total,        '',  1200);
+      counter('ak2', data.on_time_rate, '%', 1000);
+      counter('ak3', data.in_transit,   '',  1400);
+      counter('ak4', data.delayed,      '',  1200);
+      // Colour the delayed card red if there are delays
+      if (data.delayed > 0) {
+        document.getElementById('ak4').style.color = '#ff4d4f';
+        document.getElementById('ak4').style.textShadow = '0 0 10px #ff4d4f88';
+      }
+    })
+    .catch(() => {
+      // Backend offline — keep default counters but show warning
+      document.getElementById('ak1').textContent = 'N/A';
+      document.getElementById('ak1').style.fontSize = '1rem';
+      document.getElementById('ak1').style.color = '#6a9bbf';
+    });
   setTimeout(function(){
     var d=document.getElementById('donutFill');
     if(d){d.style.strokeDashoffset=289*(1-0.78);}

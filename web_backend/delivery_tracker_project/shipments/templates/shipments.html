@@ -6,6 +6,8 @@
   <title>ShipmentsAI &mdash; Shipments</title>
   <meta name="description" content="Active shipment tracking, live map, and detail view for ShipmentsAI." />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 
@@ -44,8 +46,8 @@
     .nav-item.active{color:var(--cyan);background:rgba(0,212,255,.08);border-left-color:var(--cyan)}
     .nav-item.active .nav-icon{text-shadow:var(--neon)}
     .nav-badge{margin-left:auto;background:var(--purple);color:#fff;font-size:.62rem;padding:2px 7px;border-radius:10px;box-shadow:var(--purp)}
-    .content{overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:20px}
-    .page-header{background:rgba(11,30,53,.7);border:1px solid var(--border);border-radius:16px;padding:24px 32px;position:relative;overflow:hidden;backdrop-filter:blur(10px);animation:slideIn .6s cubic-bezier(.22,1,.36,1) both;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .content{overflow-y:auto;padding:16px 28px;display:flex;flex-direction:column;gap:16px}
+    .page-header{background:rgba(11,30,53,.7);border:1px solid var(--border);border-radius:16px;padding:20px 28px;position:relative;overflow:hidden;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
     .page-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--turq))}
     @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
     .page-header h1{font-family:'Orbitron',monospace;font-size:1.3rem;letter-spacing:3px}
@@ -384,10 +386,9 @@
     <a class="nav-item" href="{% url 'shipments' %}">
         <span class="nav-icon">📦</span> Shipments
     </a>
-    <a class="nav-item" href="#">
+    <a class="nav-item" href="{% url 'live_map' %}">
         <span class="nav-icon">🗺️</span> Live Map
     </a>
-    <a class="nav-item" href="#">
         <span class="nav-icon">🚚</span> Fleet
     </a>
     <div class="sidebar-section-title">ANALYTICS</div>
@@ -452,46 +453,13 @@
           </div>
         </div>
         <div class="map-panel">
-          <div class="map-inner">
-            <div class="map-label-abs" style="top:12px;left:16px">&#x1F5FA; LIVE ROUTE MAP &mdash; INDIA FREIGHT NETWORK</div>
-            <svg class="map-svg-full" viewBox="0 0 500 230" preserveAspectRatio="xMidYMid slice">
-              <path class="route-p" d="M80,160 Q180,80 280,110 Q360,130 420,90" style="stroke:var(--cyan)"/>
-              <path class="route-p" d="M120,195 Q220,148 320,165 Q390,178 440,150" style="stroke:var(--turq);animation-delay:-2s"/>
-              <path class="route-p" d="M60,118 Q152,55 256,76" style="stroke:var(--purple);animation-delay:-4s"/>
-              <circle cx="80" cy="160" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="88" y="165" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Mumbai</text>
-              <circle cx="280" cy="110" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="288" y="115" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Hyderabad</text>
-              <circle cx="420" cy="90" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="428" y="95" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Chennai</text>
-              <circle cx="120" cy="195" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="128" y="200" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Pune</text>
-              <circle cx="320" cy="165" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="328" y="170" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Bangalore</text>
-              <circle cx="256" cy="76" r="4" fill="var(--panel2)" stroke="var(--dim)" stroke-width="1.5"/>
-              <text x="264" y="81" fill="var(--dim)" font-size="9" font-family="Rajdhani,sans-serif">Delhi</text>
-              <circle class="vdot" cx="5" cy="5" r="5" fill="var(--cyan)">
-                <animate attributeName="cx" values="80;420" dur="12s" repeatCount="indefinite"/>
-                <animate attributeName="cy" values="160;90" dur="12s" repeatCount="indefinite"/>
-              </circle>
-              <circle class="ping-r" cx="5" cy="5" r="6" stroke="var(--cyan)">
-                <animate attributeName="cx" values="80;420" dur="12s" repeatCount="indefinite"/>
-                <animate attributeName="cy" values="160;90" dur="12s" repeatCount="indefinite"/>
-              </circle>
-              <circle class="vdot" cx="5" cy="5" r="5" fill="var(--turq)">
-                <animate attributeName="cx" values="120;440" dur="18s" repeatCount="indefinite"/>
-                <animate attributeName="cy" values="195;150" dur="18s" repeatCount="indefinite"/>
-              </circle>
-              <circle class="vdot" cx="5" cy="5" r="4" fill="#ff6b8a">
-                <animate attributeName="cx" values="60;256" dur="9s" repeatCount="indefinite"/>
-                <animate attributeName="cy" values="118;76" dur="9s" repeatCount="indefinite"/>
-              </circle>
-            </svg>
-            <div class="map-legend-abs">
-              <div class="leg-item"><div class="leg-dot" style="background:var(--cyan)"></div>IN TRANSIT</div>
-              <div class="leg-item"><div class="leg-dot" style="background:var(--turq)"></div>ON SCHEDULE</div>
-              <div class="leg-item"><div class="leg-dot" style="background:#ff6b8a"></div>DELAYED</div>
+          <!-- Leaflet CSS -->
+          <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+          <div style="position:relative;">
+            <div style="position:absolute;top:10px;left:12px;z-index:1000;font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:2px;color:#00d4ff;background:rgba(7,20,40,.85);padding:5px 10px;border-radius:6px;border:1px solid rgba(0,212,255,.2);">
+              🗺️ LIVE ROUTE MAP — REAL SHIPMENT NETWORK
             </div>
+            <div id="shipmentsMiniMap" style="width:100%;height:260px;border-radius:14px;"></div>
           </div>
         </div>
       </div>
@@ -686,92 +654,265 @@
     });
   }
 
-  var shipments=[
-    {id:'#SH-4821',origin:'Pune',dest:'Mumbai Hub',carrier:'BlueDart Express',eta:'2h 14m',progress:72,status:'transit',risk:'low'},
-    {id:'#SH-4820',origin:'Delhi',dest:'Delhi NC',carrier:'DTDC Logistics',eta:'45m',progress:91,status:'transit',risk:'med'},
-    {id:'#SH-4819',origin:'Bengaluru',dest:'Bangalore',carrier:'Delhivery',eta:'Done',progress:100,status:'delivered',risk:'low'},
-    {id:'#SH-4818',origin:'Mumbai',dest:'Chennai Port',carrier:'FedEx India',eta:'4h 02m',progress:28,status:'pending',risk:'med'},
-    {id:'#SH-4817',origin:'Mumbai',dest:'Hyderabad DC',carrier:'Ecom Express',eta:'1h 30m',progress:55,status:'alert',risk:'high'},
-    {id:'#SH-4816',origin:'Chennai',dest:'Coimbatore',carrier:'Shadowfax',eta:'3h 20m',progress:40,status:'transit',risk:'low'},
-    {id:'#SH-4815',origin:'Kolkata',dest:'Bhubaneswar',carrier:'Xpressbees',eta:'5h 10m',progress:18,status:'pending',risk:'med'},
-    {id:'#SH-4814',origin:'Jaipur',dest:'Ahmedabad',carrier:'BlueDart Express',eta:'Done',progress:100,status:'delivered',risk:'low'},
-    {id:'#SH-4813',origin:'Pune',dest:'Nagpur',carrier:'Delhivery',eta:'2h 50m',progress:62,status:'transit',risk:'low'},
-    {id:'#SH-4812',origin:'Delhi',dest:'Lucknow',carrier:'DTDC Logistics',eta:'Done',progress:100,status:'delivered',risk:'low'},
-    {id:'#SH-4811',origin:'Surat',dest:'Vadodara',carrier:'Ecom Express',eta:'55m',progress:87,status:'transit',risk:'low'},
-    {id:'#SH-4810',origin:'Kochi',dest:'Trivandrum',carrier:'FedEx India',eta:'6h 30m',progress:10,status:'alert',risk:'high'},
-  ];
-  var sL={transit:'IN TRANSIT',delivered:'DELIVERED',pending:'PENDING',alert:'DELAYED'};  
-  var rL={low:'LOW',med:'MED',high:'HIGH'};
-  var extras={
-    '#SH-4821':{weight:'1,240 kg',temp:'Ambient',vehicle:'VH-14 (Ashok Leyland)',driver:'Rajesh Kumar',coords:'19.07N 72.87E',insurance:'Rs 12.4L'},
-    '#SH-4820':{weight:'780 kg',temp:'Cold Chain',vehicle:'VH-07 (Tata Prima)',driver:'Suresh Yadav',coords:'28.70N 77.10E',insurance:'Rs 8.1L'},
-    '#SH-4819':{weight:'430 kg',temp:'Ambient',vehicle:'VH-22 (Mahindra Blazo)',driver:'Pradeep Singh',coords:'12.97N 77.59E',insurance:'Rs 4.3L'},
-    '#SH-4818':{weight:'2,100 kg',temp:'Ambient',vehicle:'VH-03 (Eicher Pro)',driver:'Kiran Mehta',coords:'19.07N 72.87E',insurance:'Rs 21L'},
-    '#SH-4817':{weight:'950 kg',temp:'Ambient',vehicle:'VH-09 (BharatBenz)',driver:'Amit Sharma',coords:'17.38N 78.48E',insurance:'Rs 9.5L'},
-    '#SH-4816':{weight:'670 kg',temp:'Cold Chain',vehicle:'VH-18 (Tata Ultra)',driver:'Murugan P',coords:'13.08N 80.27E',insurance:'Rs 6.7L'},
-    '#SH-4815':{weight:'1,800 kg',temp:'Ambient',vehicle:'VH-11 (Ashok Leyland)',driver:'Debashis Roy',coords:'22.57N 88.36E',insurance:'Rs 18L'},
-    '#SH-4814':{weight:'340 kg',temp:'Ambient',vehicle:'VH-25 (Mahindra Furio)',driver:'Govind Patel',coords:'23.02N 72.57E',insurance:'Rs 3.4L'},
-    '#SH-4813':{weight:'510 kg',temp:'Ambient',vehicle:'VH-13 (Tata Prima)',driver:'Vijay Patil',coords:'18.52N 73.85E',insurance:'Rs 5.1L'},
-    '#SH-4812':{weight:'890 kg',temp:'Cold Chain',vehicle:'VH-06 (Eicher Pro)',driver:'Rakesh Gupta',coords:'26.84N 80.94E',insurance:'Rs 8.9L'},
-    '#SH-4811':{weight:'290 kg',temp:'Ambient',vehicle:'VH-20 (BharatBenz)',driver:'Hitesh Shah',coords:'21.17N 72.83E',insurance:'Rs 2.9L'},
-    '#SH-4810':{weight:'1,450 kg',temp:'Refrigerated',vehicle:'VH-05 (Tata Ultra)',driver:'Saneesh Kumar',coords:'9.93N 76.26E',insurance:'Rs 14.5L'},
+  var shipments = [];  // will be populated from Django API
+  var sL = { transit:'IN TRANSIT', delivered:'DELIVERED', pending:'PENDING', alert:'DELAYED' };
+  var rL = { low:'LOW', med:'MED', high:'HIGH' };
+  var pgColors = {
+    transit:   'linear-gradient(90deg,var(--cyan),var(--purple))',
+    delivered: 'linear-gradient(90deg,var(--turq),var(--cyan))',
+    alert:     'linear-gradient(90deg,#ff6b8a,#ffb700)',
+    pending:   'linear-gradient(90deg,#ffb700,#ff6b8a)'
   };
-  var aF='all',selId=null;
-  var pgColors={transit:'linear-gradient(90deg,var(--cyan),var(--purple))',delivered:'linear-gradient(90deg,var(--turq),var(--cyan))',alert:'linear-gradient(90deg,#ff6b8a,#ffb700)',pending:'linear-gradient(90deg,#ffb700,#ff6b8a)'};
-  function getFiltered(){
-    var q=(document.getElementById('searchInput').value||'').toLowerCase();
-    return shipments.filter(function(s){
-      var mF=aF==='all'||s.status===aF;
-      var mS=!q||s.id.toLowerCase().includes(q)||s.dest.toLowerCase().includes(q)||s.origin.toLowerCase().includes(q)||s.carrier.toLowerCase().includes(q);
-      return mF&&mS;
+
+  // Map Django status → table status key
+  function statusKey(s) {
+    if (s === 'In Transit' || s === 'Out for Delivery') return 'transit';
+    if (s === 'Delivered')  return 'delivered';
+    if (s === 'Delayed')    return 'alert';
+    return 'pending';
+  }
+  // Risk based on status
+  function riskKey(s) {
+    if (s === 'Delayed')    return 'high';
+    if (s === 'Pending')    return 'med';
+    return 'low';
+  }
+  // Progress % based on status
+  function progressVal(s) {
+    if (s === 'Delivered')        return 100;
+    if (s === 'Out for Delivery') return 85;
+    if (s === 'In Transit')       return 55;
+    if (s === 'Delayed')          return 40;
+    return 10;
+  }
+
+  var aF = 'all', selId = null;
+
+  /* ── Fetch real shipments from Django ── */
+  function loadShipments() {
+    fetch('/api/shipments/')
+      .then(r => r.json())
+      .then(data => {
+        // Convert Django format to table format
+        shipments = (data.shipments || []).map(s => ({
+          id:       s.id,
+          origin:   s.origin || '—',
+          dest:     s.destination,
+          carrier:  'N/A',
+          eta:      s.planned_eta ? new Date(s.planned_eta).toLocaleString('en-IN', {dateStyle:'short',timeStyle:'short'}) : '—',
+          progress: progressVal(s.status),
+          status:   statusKey(s.status),
+          risk:     riskKey(s.status),
+          // keep original fields for detail panel
+          _sender:   s.sender,
+          _receiver: s.receiver,
+          _status:   s.status,
+          _eta_raw:  s.planned_eta,
+        }));
+
+        // Update stat cards
+        const total     = shipments.length;
+        const transit   = shipments.filter(s => s.status === 'transit').length;
+        const delivered = shipments.filter(s => s.status === 'delivered').length;
+        const delayed   = shipments.filter(s => s.status === 'alert').length;
+        document.querySelectorAll('.stat-card-val')[0].textContent = total;
+        document.querySelectorAll('.stat-card-val')[1].textContent = transit;
+        document.querySelectorAll('.stat-card-val')[2].textContent = delivered;
+        document.querySelectorAll('.stat-card-val')[3].textContent = delayed;
+
+        // Update map markers
+        updateMapMarkers(data.shipments || []);
+
+        refresh();
+      })
+      .catch(() => {
+        document.getElementById('shipTableBody').innerHTML =
+          '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--dim)">⚠️ Backend offline — run python manage.py runserver</td></tr>';
+      });
+  }
+
+  function getFiltered() {
+    var q = (document.getElementById('searchInput').value || '').toLowerCase();
+    return shipments.filter(function(s) {
+      var mF = aF === 'all' || s.status === aF;
+      var mS = !q || s.id.toLowerCase().includes(q) || s.dest.toLowerCase().includes(q) ||
+               s.origin.toLowerCase().includes(q) || s.carrier.toLowerCase().includes(q);
+      return mF && mS;
     });
   }
-  function renderTable(data){
-    document.getElementById('shipTableBody').innerHTML=data.map(function(s){
-      return '<tr onclick="selectShipment(\''+s.id+'\')" class="'+(selId===s.id?'selected':'')+'">'+
-        '<td style="font-family:\'Orbitron\',monospace;font-size:.76rem;letter-spacing:1px;color:var(--cyan)">'+s.id+'</td>'+
-        '<td>'+s.origin+' &rarr; '+s.dest+'</td>'+
-        '<td style="color:var(--dim);font-size:.82rem">'+s.carrier+'</td>'+
-        '<td style="font-family:\'Orbitron\',monospace;font-size:.78rem">'+s.eta+'</td>'+
-        '<td style="min-width:90px"><div style="font-size:.68rem;color:var(--dim)">'+s.progress+'%</div><div class="progress-bar"><div class="progress-fill" style="width:'+s.progress+'%;background:'+pgColors[s.status]+'"></div></div></td>'+
-        '<td><span class="status-pill '+s.status+'">'+sL[s.status]+'</span></td>'+
-        '<td><span class="risk-badge '+s.risk+'">'+rL[s.risk]+'</span></td>'+
+
+  function renderTable(data) {
+    if (!data.length) {
+      document.getElementById('shipTableBody').innerHTML =
+        '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--dim)">No shipments found. Add one using + NEW SHIPMENT</td></tr>';
+      return;
+    }
+    document.getElementById('shipTableBody').innerHTML = data.map(function(s) {
+      return '<tr onclick="selectShipment(\'' + s.id + '\')" class="' + (selId === s.id ? 'selected' : '') + '">' +
+        '<td style="font-family:\'Orbitron\',monospace;font-size:.76rem;letter-spacing:1px;color:var(--cyan)">' + s.id + '</td>' +
+        '<td>' + s.origin + ' &rarr; ' + s.dest + '</td>' +
+        '<td style="color:var(--dim);font-size:.82rem">' + (s._sender || s.carrier) + '</td>' +
+        '<td style="font-family:\'Orbitron\',monospace;font-size:.78rem">' + s.eta + '</td>' +
+        '<td style="min-width:90px"><div style="font-size:.68rem;color:var(--dim)">' + s.progress + '%</div>' +
+          '<div class="progress-bar"><div class="progress-fill" style="width:' + s.progress + '%;background:' + pgColors[s.status] + '"></div></div></td>' +
+        '<td><span class="status-pill ' + s.status + '">' + sL[s.status] + '</span></td>' +
+        '<td><span class="risk-badge ' + s.risk + '">' + rL[s.risk] + '</span></td>' +
         '</tr>';
     }).join('');
   }
-  function refresh(){renderTable(getFiltered());}
-  document.querySelectorAll('.filter-chip').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      document.querySelectorAll('.filter-chip').forEach(function(b){b.classList.remove('active');});
-      btn.classList.add('active');aF=btn.dataset.filter;refresh();
+
+  function refresh() { renderTable(getFiltered()); }
+
+  document.querySelectorAll('.filter-chip').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-chip').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      aF = btn.dataset.filter;
+      refresh();
     });
   });
-  document.getElementById('searchInput').addEventListener('input',refresh);
-  document.getElementById('refreshBtn').addEventListener('click',function(){
-    var b=document.getElementById('refreshBtn');b.innerHTML='&#x21BB; SYNCING...';
-    setTimeout(function(){b.innerHTML='&#x21BB; REFRESH';refresh();},800);
+
+  document.getElementById('searchInput').addEventListener('input', refresh);
+
+  document.getElementById('refreshBtn').addEventListener('click', function() {
+    var b = document.getElementById('refreshBtn');
+    b.innerHTML = '&#x21BB; SYNCING...';
+    loadShipments();
+    setTimeout(function() { b.innerHTML = '&#x21BB; REFRESH'; }, 1000);
   });
-  function selectShipment(id){
-    selId=id;var s=shipments.find(function(x){return x.id===id;});var e=extras[id]||{};
-    document.getElementById('detailEmpty').style.display='none';
-    document.getElementById('closeDetailBtn').style.display='block';
-    var b=document.getElementById('detailBody');b.style.display='block';
-    var rows=[['ETA',s.eta==='Done'?'&#x2705; Delivered':s.eta],['Carrier',s.carrier],['Vehicle',e.vehicle||'N/A'],['Driver',e.driver||'N/A'],['Weight',e.weight||'N/A'],['Temp',e.temp||'N/A'],['GPS',e.coords||'N/A'],['Insurance',e.insurance||'N/A']];
-    b.innerHTML='<div class="detail-id">'+s.id+'</div>'+
-      '<div class="detail-dest">'+s.origin+' &rarr; '+s.dest+'</div>'+
-      '<div style="margin-bottom:14px"><span class="status-pill '+s.status+'">'+sL[s.status]+'</span> &nbsp;<span class="risk-badge '+s.risk+'">'+rL[s.risk]+' RISK</span></div>'+
-      '<div style="margin-bottom:14px"><div style="font-size:.7rem;color:var(--dim);margin-bottom:5px">PROGRESS &mdash; '+s.progress+'%</div><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:'+s.progress+'%;background:'+pgColors[s.status]+'"></div></div></div>'+
-      rows.map(function(r){return '<div class="detail-stat"><span class="detail-stat-label">'+r[0]+'</span><span class="detail-stat-value">'+r[1]+'</span></div>';}).join('')+
-      '<div class="detail-actions"><button class="btn btn-primary">&#x1F4CD; TRACK</button><button class="btn btn-ghost">&#x2709; NOTIFY</button><button class="btn btn-danger">&#x26A0; FLAG</button></div>';
+
+  function selectShipment(id) {
+    selId = id;
+    var s = shipments.find(function(x) { return x.id === id; });
+    if (!s) return;
+    document.getElementById('detailEmpty').style.display = 'none';
+    document.getElementById('closeDetailBtn').style.display = 'block';
+    var b = document.getElementById('detailBody');
+    b.style.display = 'block';
+    var rows = [
+      ['Destination', s.dest],
+      ['Origin',      s.origin],
+      ['Sender',      s._sender || 'N/A'],
+      ['Receiver',    s._receiver || 'N/A'],
+      ['Status',      s._status || s.status],
+      ['Planned ETA', s.eta],
+    ];
+    b.innerHTML = '<div class="detail-id">' + s.id + '</div>' +
+      '<div class="detail-dest">' + s.origin + ' &rarr; ' + s.dest + '</div>' +
+      '<div style="margin-bottom:14px"><span class="status-pill ' + s.status + '">' + sL[s.status] + '</span>' +
+        '&nbsp;<span class="risk-badge ' + s.risk + '">' + rL[s.risk] + ' RISK</span></div>' +
+      '<div style="margin-bottom:14px"><div style="font-size:.7rem;color:var(--dim);margin-bottom:5px">PROGRESS &mdash; ' + s.progress + '%</div>' +
+        '<div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:' + s.progress + '%;background:' + pgColors[s.status] + '"></div></div></div>' +
+      rows.map(function(r) {
+        return '<div class="detail-stat"><span class="detail-stat-label">' + r[0] + '</span>' +
+               '<span class="detail-stat-value">' + r[1] + '</span></div>';
+      }).join('') +
+      '<div class="detail-actions">' +
+        '<button class="btn btn-primary" onclick="window.location.href=\'/live-map/\'">&#x1F4CD; LIVE MAP</button>' +
+        '<button class="btn btn-ghost">&#x2709; NOTIFY</button>' +
+        '<button class="btn btn-danger">&#x26A0; FLAG</button>' +
+      '</div>';
     refresh();
   }
-  function closeDetail(){selId=null;document.getElementById('detailEmpty').style.display='flex';document.getElementById('detailBody').style.display='none';document.getElementById('closeDetailBtn').style.display='none';refresh();}
-  document.getElementById('exportBtn').addEventListener('click',function(){
-    var rows=[['ID','Origin','Dest','Carrier','ETA','Progress','Status','Risk']].concat(shipments.map(function(s){return[s.id,s.origin,s.dest,s.carrier,s.eta,s.progress+'%',sL[s.status],rL[s.risk]];}));
-    var csv=rows.map(function(r){return r.join(',');}).join('\n');
-    var a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='shipments.csv';a.click();
+
+  function closeDetail() {
+    selId = null;
+    document.getElementById('detailEmpty').style.display = 'flex';
+    document.getElementById('detailBody').style.display = 'none';
+    document.getElementById('closeDetailBtn').style.display = 'none';
+    refresh();
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', function() {
+    var rows = [['ID','Origin','Destination','Sender','Receiver','ETA','Status','Risk']].concat(
+      shipments.map(function(s) {
+        return [s.id, s.origin, s.dest, s._sender||'N/A', s._receiver||'N/A', s.eta, s._status||s.status, rL[s.risk]];
+      })
+    );
+    var csv = rows.map(function(r) { return r.join(','); }).join('\n');
+    var a = document.createElement('a');
+    a.href = 'data:text/csv,' + encodeURIComponent(csv);
+    a.download = 'shipments_real.csv';
+    a.click();
   });
-  refresh();
+
+  // Initial load
+  loadShipments();
+  // Auto-refresh every 10 seconds
+  setInterval(loadShipments, 10000);
+
+  /* ── Mini Leaflet Map ── */
+  const COORDS = {
+    'Surat':[21.1702,72.8311],'Ahmedabad':[23.0225,72.5714],'Morbi':[22.8173,70.8378],
+    'Mumbai':[19.0760,72.8777],'Delhi':[28.6139,77.2090],'Bangalore':[12.9716,77.5946],
+    'Bengaluru':[12.9716,77.5946],'Chennai':[13.0827,80.2707],'Hyderabad':[17.3850,78.4867],
+    'Pune':[18.5204,73.8567],'Kolkata':[22.5726,88.3639],'Jaipur':[26.9124,75.7873],
+    'Rajkot':[22.3039,70.8022],'Vadodara':[22.3072,73.1812],'Nagpur':[21.1458,79.0882],
+    'New York, NY':[40.7128,-74.0060],'Los Angeles, CA':[34.0522,-118.2437],
+    'Chicago, IL':[41.8781,-87.6298],'Houston, TX':[29.7604,-95.3698],
+  };
+  function resolveCoords(dest) {
+    const t = (dest||'').trim();
+    if (COORDS[t]) return COORDS[t];
+    for (const [k,v] of Object.entries(COORDS)) {
+      if (t.toLowerCase().includes(k.toLowerCase())) return v;
+    }
+    let h=0; for(let i=0;i<t.length;i++) h=t.charCodeAt(i)+((h<<5)-h);
+    return [18+(Math.abs(h%1000)/1000)*14, 72+(Math.abs((h>>3)%1000)/1000)*14];
+  }
+
+  let miniMap = null;
+  let markerLayerGroup = null;
+
+  // Init map once
+  function initMiniMap() {
+    if (miniMap) return;
+    miniMap = L.map('shipmentsMiniMap', { center:[22.5,78.9], zoom:4, zoomControl:false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution:'&copy; OpenStreetMap &copy; CARTO', maxZoom:18
+    }).addTo(miniMap);
+    markerLayerGroup = L.layerGroup().addTo(miniMap);
+    setTimeout(() => miniMap.invalidateSize(), 200);
+  }
+
+  function updateMapMarkers(apiShipments) {
+    initMiniMap();
+    markerLayerGroup.clearLayers();
+    const active = apiShipments.filter(s => s.status !== 'Delivered');
+    active.forEach(s => {
+      const pos = resolveCoords(s.destination);
+      const color = s.status==='Delayed'?'#ff4d4f':s.status==='Pending'?'#faad14':s.status==='Out for Delivery'?'#b400ff':'#00d4ff';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="width:12px;height:12px;border-radius:50%;background:${color};box-shadow:0 0 8px ${color};position:relative;">
+                 <div style="position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;border:1.5px solid ${color};animation:shipPulse 1.8s ease-out infinite;opacity:0;"></div>
+               </div>`,
+        iconSize:[12,12], iconAnchor:[6,6], popupAnchor:[0,-8]
+      });
+      L.marker(pos, {icon}).addTo(markerLayerGroup)
+        .bindPopup(`<div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:#c8e6f5;min-width:140px;">
+          <strong style="color:#00d4ff;font-family:'Orbitron',monospace;font-size:11px;">${s.id}</strong><br>
+          <span style="color:#6a9bbf;">To:</span> ${s.destination}<br>
+          <span style="color:#6a9bbf;">Status:</span> <span style="color:${color};font-weight:700;">${s.status}</span>
+        </div>`);
+    });
+    if (active.length > 0) {
+      const pts = active.map(s => resolveCoords(s.destination));
+      if (pts.length === 1) miniMap.setView(pts[0], 7);
+      else miniMap.fitBounds(L.latLngBounds(pts), {padding:[20,20]});
+    }
+  }
+
+  // Leaflet popup style overrides for dark theme
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes shipPulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.5);opacity:0}}
+    #shipmentsMiniMap .leaflet-popup-content-wrapper{background:rgba(7,20,40,.97)!important;border:1px solid #00d4ff!important;border-radius:8px!important;box-shadow:0 0 15px rgba(0,212,255,.3)!important;}
+    #shipmentsMiniMap .leaflet-popup-content{color:#c8e6f5!important;margin:10px 14px!important;}
+    #shipmentsMiniMap .leaflet-popup-tip-container{display:none;}
+    #shipmentsMiniMap .leaflet-container a.leaflet-popup-close-button{color:#00d4ff!important;}
+  `;
+  document.head.appendChild(style);
 
 
 </script>

@@ -303,3 +303,8 @@ export default function LiveMapView() {
     </div>
   );
 }
+
+
+// LiveMapView.jsx is a React component that fetches real shipment data from Django's API,
+//  converts city names to GPS coordinates using a lookup table, and renders them as colour-coded glowing markers on a dark interactive Leaflet map. Red = Delayed, Cyan = In Transit, Yellow = Pending, Purple = Out for Delivery.
+//  Clicking any marker shows a popup with full shipment details. If Django is offline, it falls back to demo data automatically.

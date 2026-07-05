@@ -17,7 +17,7 @@
       --purp:0 0 12px #b400ff88, 0 0 30px #b400ff33;
       --border:#1a3a5c;
     }
-
+ 
     html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden}
     .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);background-size:40px 40px;animation:gridScroll 25s linear infinite}
     @keyframes gridScroll{100%{background-position:40px 40px}}
@@ -50,8 +50,27 @@
     /* CONTENT */
     .content{overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:20px}
     /* PAGE HEADER */
-    .page-header{background:rgba(11,30,53,.7);border:1px solid var(--border);border-radius:16px;padding:24px 32px;position:relative;overflow:hidden;backdrop-filter:blur(10px);animation:slideIn .6s cubic-bezier(.22,1,.36,1) both;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
-    .page-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--turq))}
+.page-header {
+    background: rgba(11,30,53,.7);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 32px;
+    position: relative;
+    overflow: hidden; /* Kept for masking */
+    backdrop-filter: blur(10px);
+    
+    /* 🚀 ADD THESE THREE LINES TO FIX THE CLIPPING BUG */
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+
+    animation: slideIn .6s cubic-bezier(.22,1,.36,1) both;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}    .page-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--turq))}
     @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
     .page-header h1{font-family:'Orbitron',monospace;font-size:1.3rem;letter-spacing:3px}
     .page-header h1 span{color:var(--cyan);text-shadow:var(--neon)}
@@ -150,7 +169,7 @@
         <span class="nav-icon">📦</span> Shipments
     </a>
 
-    <a class="nav-item" href="#">
+    <a class="nav-item" href="{% url 'live_map' %}">
         <span class="nav-icon">🗺️</span> Live Map
     </a>
 
@@ -245,21 +264,35 @@
   function logout(){if(confirm('Terminate session and return to login?'))window.location.href='login.html';}
 
 
-  var alerts=[
-    {id:'ALT-001',title:'#SH-4817 Route Anomaly Detected',meta:'2 MIN AGO  \u00b7  HIGH PRIORITY  \u00b7  SHIPMENT',desc:'Vehicle VH-09 has deviated from the approved NH-65 route by 14km. Possible road blockage or unauthorized stop detected near Shapur Nagar. GPS ping interval reduced to 30 seconds.',level:'critical',time:'11:41',resolved:false},
-    {id:'ALT-002',title:'#SH-4810 ETA Breach \u2014 2h+ Delay',meta:'35 MIN AGO  \u00b7  HIGH PRIORITY  \u00b7  DELIVERY',desc:'Shipment to Trivandrum is running 2h 18min behind schedule due to NH-66 congestion. Customer SLA breach imminent. Recommend rerouting via MC Road.',level:'critical',time:'11:06',resolved:false},
-    {id:'ALT-003',title:'Temperature Alert: SH-4816 Cold Chain',meta:'52 MIN AGO  \u00b7  HIGH PRIORITY  \u00b7  COMPLIANCE',desc:'Refrigeration unit on VH-18 reported temperature reading of -1\u00b0C (threshold: -5\u00b0C). Cargo integrity at risk. Driver alerted. Backup cooling unit activated.',level:'critical',time:'10:49',resolved:false},
-    {id:'ALT-004',title:'Traffic Spike: NH-48 Corridor',meta:'18 MIN AGO  \u00b7  MEDIUM PRIORITY  \u00b7  ROUTE',desc:'Traffic density on NH-48 between Pune and Mumbai has exceeded 94% capacity. 3 active shipments affected. AI has suggested alternative via NH-61.',level:'warning',time:'11:23',resolved:false},
-    {id:'ALT-005',title:'VH-09 Maintenance Due in 200km',meta:'1 HR AGO  \u00b7  LOW PRIORITY  \u00b7  FLEET',desc:'Scheduled maintenance for vehicle VH-09 (BharatBenz 2523) is due within 200km. Oil change and brake inspection required. Depot notification sent.',level:'warning',time:'10:41',resolved:false},
-    {id:'ALT-006',title:'Fuel Consumption Anomaly: VH-14',meta:'1 HR AGO  \u00b7  MEDIUM PRIORITY  \u00b7  FLEET',desc:'VH-14 (Ashok Leyland 3516) is consuming 18% more fuel than the expected baseline for this route. Possible tyre pressure issue or load shift.',level:'warning',time:'10:40',resolved:false},
-    {id:'ALT-007',title:'API Webhook Delivery Failed',meta:'2 HRS AGO  \u00b7  MEDIUM PRIORITY  \u00b7  SYSTEM',desc:'Webhook endpoint https://client-api.example.com/hooks/ship failed 3 consecutive deliveries. HTTP 503 returned. Retry queue active with exponential backoff.',level:'warning',time:'09:42',resolved:false},
-    {id:'ALT-008',title:'VH-22 GPS Signal Lost (2 min)',meta:'3 HRS AGO  \u00b7  LOW PRIORITY  \u00b7  TRACKING',desc:'GPS signal for vehicle VH-22 was lost for 1m 48s near Hosur tunnel. Signal has since been restored. Telemetry gap logged for compliance.',level:'normal',time:'08:51',resolved:false},
-    {id:'ALT-009',title:'New Shipment #SH-4822 Created',meta:'3 HRS AGO  \u00b7  INFO  \u00b7  SYSTEM',desc:'New shipment SH-4822 assigned to VH-16 for delivery to Pune (Origin: Chennai). Departure scheduled at 14:00 IST today.',level:'normal',time:'08:30',resolved:false},
-    {id:'ALT-010',title:'Daily AI Route Optimization Complete',meta:'4 HRS AGO  \u00b7  INFO  \u00b7  AI',desc:'Daily route optimization pass completed. 12 routes re-optimised. Estimated fuel saving: 240L. Average time saving: 2.1h per route.',level:'normal',time:'07:58',resolved:false},
-    {id:'ALT-011',title:'#SH-4812 Delivered Successfully',meta:'5 HRS AGO  \u00b7  RESOLVED  \u00b7  DELIVERY',desc:'Shipment SH-4812 delivered to Lucknow DC 14 minutes ahead of schedule. Customer confirmation received. Proof of delivery uploaded.',level:'normal',time:'06:52',resolved:true},
-    {id:'ALT-012',title:'NH-44 Roadblock Cleared',meta:'6 HRS AGO  \u00b7  RESOLVED  \u00b7  ROUTE',desc:'Emergency road closure on NH-44 near Nagpur has been lifted. 2 affected shipments resumed normal routing. ETA revised accordingly.',level:'normal',time:'05:30',resolved:true},
-  ];
-  var aFilter='all';
+  var alerts = [];
+  var aFilter = 'all';
+
+  /* ── Fetch real alerts from Django database ── */
+  fetch('/api/alerts/')
+    .then(r => r.json())
+    .then(data => {
+      alerts = data.alerts || [];
+      // Update the stat counters with real numbers
+      const critical = alerts.filter(a => a.level === 'critical').length;
+      const warning  = alerts.filter(a => a.level === 'warning').length;
+      document.querySelector('.stat-mini-val[data-type="critical"]') &&
+        (document.querySelectorAll('.stat-mini-val')[0].textContent = critical);
+      document.querySelectorAll('.stat-mini-val')[1].textContent = warning;
+      renderAlerts();
+    })
+    .catch(() => {
+      // Backend offline — show a single info alert
+      alerts = [{
+        id: 'SYS-001',
+        title: 'Backend Offline — Cannot Load Alerts',
+        meta: 'SYSTEM · CHECK DJANGO SERVER',
+        desc: 'Run: python manage.py runserver to connect to the database.',
+        level: 'warning',
+        resolved: false,
+      }];
+      renderAlerts();
+    });
+
   function renderAlerts(){
     var filtered=alerts.filter(function(a){
       if(aFilter==='all')return true;
