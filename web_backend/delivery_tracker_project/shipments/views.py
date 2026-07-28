@@ -136,7 +136,113 @@ def api_shipments(request):
 # and a POST endpoint that accepts new shipment data from the frontend form and saves it to the SQLite database. The API is consumed by both the Django template pages and the React frontend."
 
 
-def api_alerts(request):
+def api_chatbot(request):
+    """
+    GET /api/chatbot/?message=...
+    Rule-based chatbot that answers questions using the real database.
+    """
+    import re
+    msg = request.GET.get('message', '').strip().lower()
+
+    if not msg:
+        return JsonResponse({"reply": "Please type a message."})
+
+    # ── Greetings ──
+    if any(w in msg for w in ['hi', 'hello', 'hey', 'namaste', 'hii']):
+        return JsonResponse({"reply": "👋 Hello! I'm ShipAI Bot. I can help you track shipments.\n\nTry asking:\n• TRK1001\n• How many delayed?\n• Show all shipments\n• Type 'help' for all commands."})
+
+    # ── Help ──
+    if 'help' in msg or 'commands' in msg or 'what can' in msg:
+        return JsonResponse({"reply": "📋 Available commands:\n\n• <b>TRK1001</b> — track a shipment\n• <b>how many delayed</b>\n• <b>how many pending</b>\n• <b>how many total</b>\n• <b>show delayed</b>\n• <b>show pending</b>\n• <b>show in transit</b>\n• <b>show all</b>\n• <b>status report</b>"})
+
+    # ── Tracking number lookup ──
+    match = re.search(r'(TRK\d+|BK-[A-Z0-9-]+)', msg.upper())
+    if match:
+        trk = match.group()
+        try:
+            s = Shipment.objects.get(tracking_number=trk)
+            s.auto_update_delay()
+            status_emoji = {'In Transit':'🔵','Pending':'🟡','Delayed':'🔴','Delivered':'✅','Out for Delivery':'🟣'}.get(s.status,'📦')
+            reply = (f"📦 <b>{s.tracking_number}</b>\n\n"
+                     f"From: {s.pickup_address}\n"
+                     f"To: {s.delivery_address}\n"
+                     f"Sender: {s.sender_name}\n"
+                     f"Receiver: {s.receiver_name}\n"
+                     f"Status: {status_emoji} {s.status}\n"
+                     f"ETA: {s.planned_eta.strftime('%d %b %Y %H:%M') if s.planned_eta else 'Not set'}")
+        except Shipment.DoesNotExist:
+            reply = f"❌ Shipment <b>{trk}</b> not found in the database."
+        return JsonResponse({"reply": reply})
+
+    # ── Count queries ──
+    if 'delayed' in msg and any(w in msg for w in ['how many', 'count', 'total', 'number']):
+        count = Shipment.objects.filter(status='Delayed').count()
+        return JsonResponse({"reply": f"⚠️ There are currently <b>{count}</b> delayed shipment{'s' if count != 1 else ''}."})
+
+    if 'pending' in msg and any(w in msg for w in ['how many', 'count', 'total', 'number']):
+        count = Shipment.objects.filter(status='Pending').count()
+        return JsonResponse({"reply": f"🟡 There are <b>{count}</b> pending shipment{'s' if count != 1 else ''}."})
+
+    if any(w in msg for w in ['how many', 'total shipments', 'how many shipments', 'count shipments']):
+        total = Shipment.objects.count()
+        delivered = Shipment.objects.filter(status='Delivered').count()
+        delayed = Shipment.objects.filter(status='Delayed').count()
+        transit = Shipment.objects.filter(status='In Transit').count()
+        return JsonResponse({"reply": f"📊 <b>Shipment Summary</b>\n\nTotal: {total}\nIn Transit: {transit}\nDelivered: {delivered}\nDelayed: {delayed}"})
+
+    # ── List queries ──
+    if 'show delayed' in msg or ('list' in msg and 'delayed' in msg):
+        shipments = Shipment.objects.filter(status='Delayed')
+        if not shipments:
+            return JsonResponse({"reply": "✅ No delayed shipments right now!"})
+        lines = [f"🔴 {s.tracking_number} → {s.delivery_address}" for s in shipments]
+        return JsonResponse({"reply": "⚠️ <b>Delayed Shipments:</b>\n\n" + "\n".join(lines)})
+
+    if 'show pending' in msg or ('list' in msg and 'pending' in msg):
+        shipments = Shipment.objects.filter(status='Pending')
+        if not shipments:
+            return JsonResponse({"reply": "✅ No pending shipments right now!"})
+        lines = [f"🟡 {s.tracking_number} → {s.delivery_address}" for s in shipments]
+        return JsonResponse({"reply": "🟡 <b>Pending Shipments:</b>\n\n" + "\n".join(lines)})
+
+    if 'show in transit' in msg or 'in transit' in msg:
+        shipments = Shipment.objects.filter(status='In Transit')
+        if not shipments:
+            return JsonResponse({"reply": "No shipments currently in transit."})
+        lines = [f"🔵 {s.tracking_number} → {s.delivery_address}" for s in shipments]
+        return JsonResponse({"reply": "🔵 <b>In Transit:</b>\n\n" + "\n".join(lines)})
+
+    if 'show all' in msg or 'all shipments' in msg or 'list all' in msg:
+        shipments = Shipment.objects.all()
+        if not shipments:
+            return JsonResponse({"reply": "No shipments in database yet."})
+        emoji = {'In Transit':'🔵','Pending':'🟡','Delayed':'🔴','Delivered':'✅','Out for Delivery':'🟣'}
+        lines = [f"{emoji.get(s.status,'📦')} {s.tracking_number} → {s.delivery_address} ({s.status})" for s in shipments]
+        return JsonResponse({"reply": f"📦 <b>All Shipments ({len(shipments)}):</b>\n\n" + "\n".join(lines)})
+
+    # ── Status report ──
+    if 'status report' in msg or 'report' in msg or 'summary' in msg:
+        total     = Shipment.objects.count()
+        delivered = Shipment.objects.filter(status='Delivered').count()
+        delayed   = Shipment.objects.filter(status='Delayed').count()
+        transit   = Shipment.objects.filter(status='In Transit').count()
+        pending   = Shipment.objects.filter(status='Pending').count()
+        rate      = round(delivered / total * 100, 1) if total > 0 else 0
+        return JsonResponse({"reply": (
+            f"📊 <b>Status Report</b>\n\n"
+            f"Total Shipments: {total}\n"
+            f"✅ Delivered: {delivered}\n"
+            f"🔵 In Transit: {transit}\n"
+            f"🟡 Pending: {pending}\n"
+            f"🔴 Delayed: {delayed}\n\n"
+            f"On-Time Rate: <b>{rate}%</b>"
+        )})
+
+    # ── Fallback ──
+    return JsonResponse({"reply": "🤔 I didn't understand that. Type <b>help</b> to see what I can do, or enter a tracking number like <b>TRK1001</b>."})
+
+
+def api_alerts(request):  
     """
     GET /api/alerts/
     Returns all DELAYED shipments as alert cards for alerts.html.

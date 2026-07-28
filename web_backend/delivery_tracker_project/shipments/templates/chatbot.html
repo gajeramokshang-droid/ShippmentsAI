@@ -1,0 +1,230 @@
+<!-- ═══════════════════════════════════════════════════
+     SHIPAI CHATBOT WIDGET — include in any page
+     ═══════════════════════════════════════════════════ -->
+<style>
+/* ── Bubble ── */
+#shipai-chat-bubble {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #00d4ff, #b400ff);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 0 18px rgba(0,212,255,.5), 0 4px 16px rgba(0,0,0,.4);
+  transition: transform .2s, box-shadow .2s;
+  font-size: 22px; user-select: none;
+}
+#shipai-chat-bubble:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 28px rgba(0,212,255,.7), 0 4px 20px rgba(0,0,0,.5);
+}
+/* Pulse ring */
+#shipai-chat-bubble::before {
+  content:''; position:absolute; width:56px; height:56px; border-radius:50%;
+  border: 2px solid rgba(0,212,255,.5);
+  animation: chatPulse 2s ease-out infinite;
+}
+@keyframes chatPulse {
+  0%   { transform:scale(1); opacity:.8; }
+  100% { transform:scale(1.7); opacity:0; }
+}
+
+/* ── Chat window ── */
+#shipai-chat-window {
+  position: fixed; bottom: 96px; right: 28px; z-index: 9998;
+  width: 340px; height: 480px;
+  background: #071428;
+  border: 1px solid #1a3a5c;
+  border-radius: 16px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 0 40px rgba(0,0,0,.7), 0 0 20px rgba(0,212,255,.15);
+  overflow: hidden;
+  transform: scale(0.8) translateY(20px);
+  opacity: 0; pointer-events: none;
+  transition: all .25s cubic-bezier(.22,1,.36,1);
+}
+#shipai-chat-window.open {
+  transform: scale(1) translateY(0);
+  opacity: 1; pointer-events: all;
+}
+/* Neon top border */
+#shipai-chat-window::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg,#00d4ff,#b400ff,#00ffc3);
+}
+
+/* Header */
+#chat-header {
+  padding: 14px 16px;
+  background: rgba(11,30,53,.95);
+  border-bottom: 1px solid #1a3a5c;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+#chat-header .chat-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px; letter-spacing: 2px; color: #00d4ff;
+  text-shadow: 0 0 8px rgba(0,212,255,.5);
+  display: flex; align-items: center; gap: 8px;
+}
+#chat-header .chat-status {
+  font-size: 10px; color: #6a9bbf; letter-spacing: 1px; font-family: 'Rajdhani',sans-serif;
+}
+#chat-close {
+  background: none; border: none; color: #6a9bbf; font-size: 18px;
+  cursor: pointer; line-height: 1; padding: 2px 4px; transition: color .2s;
+}
+#chat-close:hover { color: #ff4d4f; }
+
+/* Messages */
+#chat-messages {
+  flex: 1; overflow-y: auto;
+  padding: 14px 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-behavior: smooth;
+}
+#chat-messages::-webkit-scrollbar { width: 3px; }
+#chat-messages::-webkit-scrollbar-thumb { background: #1a3a5c; border-radius: 4px; }
+
+.chat-msg {
+  max-width: 88%; font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; line-height: 1.5; padding: 9px 12px;
+  border-radius: 10px; white-space: pre-wrap; word-break: break-word;
+}
+.chat-msg.bot {
+  background: rgba(0,212,255,.08);
+  border: 1px solid rgba(0,212,255,.2);
+  color: #c8e6f5; align-self: flex-start;
+  border-radius: 4px 10px 10px 10px;
+}
+.chat-msg.user {
+  background: linear-gradient(135deg,rgba(124,58,237,.3),rgba(79,70,229,.3));
+  border: 1px solid rgba(124,58,237,.4);
+  color: #fff; align-self: flex-end;
+  border-radius: 10px 4px 10px 10px;
+}
+.chat-msg.typing {
+  color: #6a9bbf; font-style: italic;
+}
+
+/* Input area */
+#chat-input-area {
+  padding: 12px;
+  border-top: 1px solid #1a3a5c;
+  background: rgba(7,20,40,.9);
+  display: flex; gap: 8px; flex-shrink: 0;
+}
+#chat-input {
+  flex: 1; background: rgba(5,13,26,.8);
+  border: 1px solid #1a3a5c; border-radius: 8px;
+  color: #fff; padding: 8px 12px;
+  font-size: 13px; font-family: 'Rajdhani',sans-serif;
+  outline: none; transition: border-color .25s;
+}
+#chat-input:focus { border-color: #00d4ff; box-shadow: 0 0 6px rgba(0,212,255,.3); }
+#chat-input::placeholder { color: #3a5f80; }
+#chat-send {
+  background: linear-gradient(135deg,#00d4ff,#b400ff);
+  border: none; border-radius: 8px; color: #fff;
+  width: 36px; height: 36px; cursor: pointer;
+  font-size: 15px; display: flex; align-items: center; justify-content: center;
+  transition: all .2s; flex-shrink: 0;
+}
+#chat-send:hover { transform: scale(1.1); box-shadow: 0 0 10px rgba(0,212,255,.4); }
+
+/* Quick buttons */
+#chat-quick {
+  padding: 0 12px 10px;
+  display: flex; gap: 6px; flex-wrap: wrap;
+  background: rgba(7,20,40,.9);
+}
+.qbtn {
+  background: rgba(0,212,255,.06); border: 1px solid rgba(0,212,255,.2);
+  color: #6a9bbf; padding: 4px 10px; border-radius: 12px;
+  font-size: 11px; cursor: pointer; font-family: 'Rajdhani',sans-serif;
+  transition: all .2s;
+}
+.qbtn:hover { background: rgba(0,212,255,.15); color: #00d4ff; border-color: #00d4ff; }
+</style>
+
+<!-- Bubble -->
+<div id="shipai-chat-bubble" onclick="toggleChat()" title="ShipAI Assistant">
+  🤖
+</div>
+
+<!-- Chat window -->
+<div id="shipai-chat-window">
+  <div id="chat-header">
+    <div class="chat-title">
+      <span>🤖</span> SHIPAI ASSISTANT
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="chat-status">● ONLINE</span>
+      <button id="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+  </div>
+
+  <div id="chat-messages">
+    <!-- Welcome message injected by JS -->
+  </div>
+
+  <div id="chat-quick">
+    <button class="qbtn" onclick="sendQuick('How many delayed?')">Delayed?</button>
+    <button class="qbtn" onclick="sendQuick('Status report')">Report</button>
+    <button class="qbtn" onclick="sendQuick('Show all shipments')">All</button>
+    <button class="qbtn" onclick="sendQuick('help')">Help</button>
+  </div>
+
+  <div id="chat-input-area">
+    <input id="chat-input" type="text" placeholder="Ask me anything... e.g. TRK1001"
+           onkeydown="if(event.key==='Enter')sendMessage()"/>
+    <button id="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+var chatOpen = false;
+var chatReady = false;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('shipai-chat-window').classList.toggle('open', chatOpen);
+  if (chatOpen && !chatReady) {
+    chatReady = true;
+    addMsg('bot', '👋 Hello! I\'m <b>ShipAI Bot</b>.\n\nI can help you track shipments using live database data.\n\nTry entering a tracking number like <b>TRK1001</b> or type <b>help</b>.');
+  }
+  if (chatOpen) setTimeout(() => document.getElementById('chat-input').focus(), 100);
+}
+
+function addMsg(type, text) {
+  var div = document.createElement('div');
+  div.className = 'chat-msg ' + type;
+  div.innerHTML = text;
+  var msgs = document.getElementById('chat-messages');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function sendMessage() {
+  var input = document.getElementById('chat-input');
+  var msg = input.value.trim();
+  if (!msg) return;
+  addMsg('user', msg);
+  input.value = '';
+  var typing = addMsg('bot typing', '⟳ thinking...');
+  fetch('/api/chatbot/?message=' + encodeURIComponent(msg))
+    .then(r => r.json())
+    .then(data => {
+      typing.remove();
+      addMsg('bot', data.reply);
+    })
+    .catch(() => {
+      typing.remove();
+      addMsg('bot', '❌ Could not reach the server. Make sure Django is running.');
+    });
+}
+
+function sendQuick(text) {
+  document.getElementById('chat-input').value = text;
+  sendMessage();
+}
+</script>
