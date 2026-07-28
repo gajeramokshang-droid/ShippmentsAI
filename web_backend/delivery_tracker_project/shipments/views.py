@@ -1,3 +1,4 @@
+
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -137,10 +138,12 @@ def api_shipments(request):
 
 
 def api_chatbot(request):
+
     """
     GET /api/chatbot/?message=...
     Rule-based chatbot that answers questions using the real database.
     """
+
     import re
     msg = request.GET.get('message', '').strip().lower()
 
@@ -242,7 +245,7 @@ def api_chatbot(request):
     return JsonResponse({"reply": "🤔 I didn't understand that. Type <b>help</b> to see what I can do, or enter a tracking number like <b>TRK1001</b>."})
 
 
-def api_alerts(request):  
+def api_alerts(request):
     """
     GET /api/alerts/
     Returns all DELAYED shipments as alert cards for alerts.html.
@@ -260,8 +263,7 @@ def api_alerts(request):
 
     # Delayed shipments → critical alerts
     for s in delayed:
-        alerts_data.append
-        ({
+        alerts_data.append({
             "id":          s.tracking_number,
             "title":       f"{s.tracking_number} — Delivery Delayed",
             "meta":        f"DESTINATION: {s.delivery_address}  ·  HIGH PRIORITY  ·  SHIPMENT",
