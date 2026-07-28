@@ -16,3 +16,4 @@ urlpatterns = [
     path('api/alerts/',    views.api_alerts,    name='api_alerts'),
     path('api/analytics/', views.api_analytics, name='api_analytics'),
 ]
+

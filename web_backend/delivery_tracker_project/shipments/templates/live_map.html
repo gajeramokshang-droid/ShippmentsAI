@@ -223,7 +223,7 @@ function getCoords(dest){
   if(COORDS[t])return COORDS[t];
   for(const[k,v]of Object.entries(COORDS)){if(t.toLowerCase().includes(k.toLowerCase())||k.toLowerCase().includes(t.toLowerCase()))return v;}
   let h=0; for(let i=0;i<t.length;i++)h=t.charCodeAt(i)+((h<<5)-h);
-  return[18+(Math.abs(h%1000)/1000)*14,72+(Math.abs((h>>3)%1000)/1000)*14];
+  return[-60+(Math.abs(h%10000)/10000)*140, -170+(Math.abs((h>>4)%10000)/10000)*340];
 }
 function glowIcon(status){
   const cls=status==='Pending'?'gm-yellow':status==='Delayed'?'gm-red':status==='Out for Delivery'?'gm-purple':'gm-cyan';

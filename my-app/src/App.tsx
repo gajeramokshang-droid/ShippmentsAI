@@ -18,8 +18,14 @@ function App() {
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
-    setCurrentView('home');
+    setCurrentView('login');
   };
+
+  
+// When you click LOGOUT:
+// Removes the auth token from browser storage
+// Changes current page back to 'home'
+
 
   const renderEngine = () => {
     switch (currentView) {
@@ -66,3 +72,4 @@ function App() {
 }
 
 export default App;
+

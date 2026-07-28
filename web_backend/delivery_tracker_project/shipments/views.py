@@ -48,14 +48,22 @@ def api_shipments(request):
     POST /api/shipments/ — create a new shipment from the React drawer
     """
     if request.method == 'POST':
-        import json
+        import json   # NewShipmentDrawer.jsx, load all json form here.   means import all jsx forms here
         from django.utils.dateparse import parse_datetime
         try:
             body = json.loads(request.body)
+
+#  from json           body = {
+#   "bookingId":   "BK-ABC123",
+#   "sender":      "Rahul Patel",
+#   "receiver":    "Priya Shah",
+#   "origin":      "Mumbai",
+#   "destination": "Surat",
+#   "status":      "Pending"
+# }
+
 # request.body: This is the raw data that a user typed into a form or sent via an API (like Postman or a frontend mobile/web app).
-
 # json.loads(...): This turns that raw text into a Python dictionary.
-
 # So, body is just a standard Python dictionary sitting in your computer's temporary memory. It has absolutely no connection to your database yet.
 
             planned_eta_raw = body.get('planned_eta') or body.get('plannedETA')   #(accounting for different naming conventions like snake_case or camelCase).
@@ -70,7 +78,15 @@ def api_shipments(request):
                 status           = body.get('status', 'Pending'),
                 planned_eta      = planned_eta,
             )
-           #upperone This interacts with the database via Django's ORM to map the JSON keys to your Shipment database columns Shipment.objects.create(...): This is the step that finally takes that data and saves it into your database.
+# Shipment.objects.create(): saves to db.sqlite3
+# body.get(): reads each value by key name
+# The left side = database column names (from models.py), The right side = values from the form
+#             body.get('bookingId', '')   → "BK-ABC123"
+# body.get('sender', '')      → "Rahul Patel"
+# body.get('receiver', '')    → "Priya Shah"
+# body.get('origin', '')      → "Mumbai"
+# body.get('destination', '') → "Surat"
+# body.get('status', 'Pending') → "Pending"
             return JsonResponse({
                 "success":     True,
                 "id":          shipment.tracking_number,
@@ -81,6 +97,11 @@ def api_shipments(request):
                 "receiver":    shipment.receiver_name,
                 "planned_eta": shipment.planned_eta.isoformat() if shipment.planned_eta else None,
             }, status=201)
+# After saving, Django sends back a confirmation message to the browser. This is the JsonResponse — it's just a receipt saying "saved successfully, here's what we stored".
+
+# The number 201 means "Created" in HTTP — the standard code for "something was successfully created".
+
+# The browser receives this and shows ✅ SHIPMENT CREATED!
         except Exception as ex:
             return JsonResponse({"success": False, "error": str(ex)}, status=400)
 
@@ -133,7 +154,8 @@ def api_alerts(request):
 
     # Delayed shipments → critical alerts
     for s in delayed:
-        alerts_data.append({
+        alerts_data.append
+        ({
             "id":          s.tracking_number,
             "title":       f"{s.tracking_number} — Delivery Delayed",
             "meta":        f"DESTINATION: {s.delivery_address}  ·  HIGH PRIORITY  ·  SHIPMENT",
@@ -191,3 +213,5 @@ def api_analytics(request):
         "out_delivery":  out_del,
         "on_time_rate":  on_time_rate,
     })
+
+

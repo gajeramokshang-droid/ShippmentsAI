@@ -1,3 +1,8 @@
+// It is the Shipments page in the React app. It shows a table of all
+//  shipments from the database, lets you search and filter them, and has
+//   a + NEW SHIPMENT button that opens the drawer to add new ones.
+
+
 import React, { useState, useEffect, useCallback } from 'react';
 import NewShipmentDrawer from './NewShipmentDrawer';
 
@@ -241,11 +246,13 @@ export default function ShipmentsView() {
       </div>
 
       {/* ── Drawer ── */}
+
       <NewShipmentDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onSave={handleSave}
       />
+
     </div>
   );
 }

@@ -88,7 +88,7 @@
     .kpi-change{font-size:.72rem;letter-spacing:1px;padding:3px 8px;border-radius:6px}
     .kpi-change.up{color:var(--turq);background:rgba(0,255,195,.1)}
     .kpi-change.down{color:#ff6b8a;background:rgba(255,107,138,.1)}
-    .kpi-value{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;letter-spacing:1px;color:#fff;line-height:1;margin-bottom:4px}
+    .kpi-value{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;letter-spacing:1px;color:#fff;line-height:1;margin-bottom:4px;user-select:none;-webkit-user-select:none;display:block;min-height:2rem;}
     .kpi-label{font-size:.72rem;letter-spacing:2px;color:var(--dim)}
     .spark{height:36px;margin-top:12px}
     .spark-path{fill:none;stroke:var(--card-accent,var(--cyan));stroke-width:2;opacity:.7}
@@ -440,7 +440,12 @@
   fetch('/api/analytics/')
     .then(r => r.json())
     .then(data => {
-      // Animate the KPI cards with real numbers
+      // Clear old animation and set real values directly
+      document.getElementById('ak1').textContent = data.total;
+      document.getElementById('ak2').textContent = data.on_time_rate + '%';
+      document.getElementById('ak3').textContent = data.in_transit;
+      document.getElementById('ak4').textContent = data.delayed;
+      // Animate from 0 to real value
       counter('ak1', data.total,        '',  1200);
       counter('ak2', data.on_time_rate, '%', 1000);
       counter('ak3', data.in_transit,   '',  1400);
