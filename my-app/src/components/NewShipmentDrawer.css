@@ -108,8 +108,8 @@
 .nsd-optional { font-size: .7rem; color: #3a5f80; font-family: 'Rajdhani', sans-serif; }
 
 .nsd-input, .nsd-select, .nsd-textarea {
-  background: rgba(5,13,26,.8);
-  border: 1px solid #1a3a5c;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(0,212,255,.35);
   color: #fff;
   padding: 10px 12px;
   border-radius: 7px;
@@ -122,9 +122,9 @@
   border-color: #00d4ff;
   box-shadow: 0 0 8px rgba(0,212,255,.3);
   outline: none;
-  background: rgba(0,212,255,.04);
+  background: rgba(255,255,255,.13);
 }
-.nsd-input::placeholder, .nsd-textarea::placeholder { color: #3a5f80; }
+.nsd-input::placeholder, .nsd-textarea::placeholder { color: rgba(200,230,245,.55); }
 .nsd-select option { background: #071428; color: #c8e6f5; }
 .nsd-input--error { border-color: #ff4d4f !important; box-shadow: 0 0 6px rgba(255,77,79,.3) !important; }
 .nsd-input--date { color-scheme: dark; }

@@ -2,10 +2,10 @@
    SHARED SHIPAI DESIGN TOKENS — used by Login & Signup views
    ============================================================ */
 :root {
-  --navy:       #050d1a;
+  --navy:       #0a1628;
   --navy2:      #071428;
-  --panel:      #0b1e35;
-  --panel2:     #0e2540;
+  --panel:      #0d2240;
+  --panel2:     #102848;
   --cyan:       #00d4ff;
   --cyan2:      #00fff7;
   --purple:     #b400ff;
@@ -13,9 +13,24 @@
   --turq:       #00ffc3;
   --neon-glow:  0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
   --purp-glow:  0 0 12px #b400ff88, 0 0 30px #b400ff33;
-  --text:       #c8e6f5;
-  --text-dim:   #6a9bbf;
-  --border:     #1a3a5c;
+  --text:       #f0f8ff;       /* brighter white — easy to read from distance */
+  --text-dim:   #b8d4ea;      /* much brighter dim text */
+  --border:     #1e4570;      /* slightly brighter border */
+}
+
+/* Global font size increase for readability */
+body, html {
+  font-size: 15px;             /* up from default 14px */
+}
+
+/* Make all table text bigger */
+table td, table th {
+  font-size: 14px !important;
+}
+
+/* Make all nav/sidebar text bigger */
+.nav-item {
+  font-size: 1rem !important;
 }
 
 /* Make auth pages fill the screen properly */
@@ -56,3 +71,4 @@
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
 }
+

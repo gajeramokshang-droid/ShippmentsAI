@@ -12,21 +12,19 @@
     :root {
       --navy:#050d1a; --panel:#0b1e35; --panel2:#0e2540;
       --cyan:#00d4ff; --cyan2:#00fff7; --purple:#b400ff; --turq:#00ffc3;
-      --text:#c8e6f5; --dim:#6a9bbf;
+      --text:#f0f8ff; --dim:#b8d4ea;
       --neon:0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
       --purp:0 0 12px #b400ff88, 0 0 30px #b400ff33;
-      --border:#1a3a5c;
+      --border:#1e4570;
     }
 
-    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden}
-    .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);background-size:40px 40px;animation:gridScroll 25s linear infinite}
-    @keyframes gridScroll{100%{background-position:40px 40px}}
-    .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
-    .orb1{width:700px;height:700px;background:rgba(0,212,255,.06);top:-300px;left:-200px}
-    .orb2{width:600px;height:600px;background:rgba(180,0,255,.06);bottom:-200px;right:-200px}
-    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
-    /* TOPBAR */
-    .topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(11,30,53,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden;font-size:15px;}
+    /* Bigger KPI and label text */
+    .kpi-value{font-size:1.9rem!important;}
+    .kpi-label{font-size:.78rem!important;letter-spacing:2px;}
+    .nav-item{font-size:.95rem!important;}
+    .panel-title{font-size:.85rem!important;}
+    .ship-table td,.ship-table th{font-size:14px!important;} .nav-item{font-size:.95rem!important;};display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(11,30,53,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
     .brand{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;letter-spacing:4px;color:var(--cyan);text-shadow:var(--neon)}
     .brand span{color:var(--purple)}
     .topbar-center{display:flex;align-items:center;gap:6px;font-size:.72rem;letter-spacing:2px;color:var(--dim)}

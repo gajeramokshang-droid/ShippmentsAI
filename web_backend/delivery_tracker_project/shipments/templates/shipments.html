@@ -14,13 +14,19 @@
     :root {
       --navy:#050d1a; --panel:#0b1e35; --panel2:#0e2540;
       --cyan:#00d4ff; --cyan2:#00fff7; --purple:#b400ff; --turq:#00ffc3;
-      --text:#c8e6f5; --dim:#6a9bbf;
+      --text:#f0f8ff; --dim:#b8d4ea;
       --neon:0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
       --purp:0 0 12px #b400ff88, 0 0 30px #b400ff33;
-      --border:#1a3a5c;
+      --border:#1e4570;
     }
 
-    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden}
+    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden;font-size:15px;}
+    /* Bigger text for readability from distance */
+    .ship-table td{font-size:14px!important;padding:14px 20px!important;}
+    .ship-table th{font-size:12px!important;padding:12px 20px!important;}
+    .nav-item{font-size:.95rem!important;}
+    .stat-card-val{font-size:1.6rem!important;}
+    .filter-chip{font-size:.8rem!important;padding:8px 18px!important;}
     .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);background-size:40px 40px;animation:gridScroll 25s linear infinite}
     @keyframes gridScroll{100%{background-position:40px 40px}}
     .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
@@ -82,7 +88,7 @@
     .shipments-grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
     .ship-table{width:100%;border-collapse:collapse}
     .ship-table th{font-size:.68rem;letter-spacing:2px;color:var(--dim);text-align:left;padding:12px 20px 8px;text-transform:uppercase;border-bottom:1px solid var(--border)}
-    .ship-table td{padding:12px 20px;font-size:.87rem;border-bottom:1px solid rgba(26,58,92,.4);transition:background .2s}
+    .ship-table td{padding:12px 20px;font-size:14px;border-bottom:1px solid rgba(26,58,92,.4);transition:background .2s}
     .ship-table tr:last-child td{border-bottom:none}
     .ship-table tbody tr{cursor:pointer}
     .ship-table tbody tr:hover td{background:rgba(0,212,255,.04)}
@@ -274,12 +280,12 @@
 .form-select {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(11, 30, 53, 0.6);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(0, 212, 255, 0.35);
   border-radius: 8px;
-  color: var(--text);
+  color: #ffffff;
   font-family: 'Rajdhani', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   letter-spacing: 1px;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
@@ -288,11 +294,12 @@
 .form-select:focus {
   outline: none;
   border-color: var(--cyan);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.15);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.25);
+  background: rgba(255, 255, 255, 0.13);
 }
 
 .form-input::placeholder {
-  color: var(--dim);
+  color: rgba(200, 230, 245, 0.55);
 }
 
 .form-select {

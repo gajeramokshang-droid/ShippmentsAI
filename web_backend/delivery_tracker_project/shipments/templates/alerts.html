@@ -12,13 +12,17 @@
     :root {
       --navy:#050d1a; --panel:#0b1e35; --panel2:#0e2540;
       --cyan:#00d4ff; --cyan2:#00fff7; --purple:#b400ff; --turq:#00ffc3;
-      --text:#c8e6f5; --dim:#6a9bbf;
+      --text:#f0f8ff; --dim:#b8d4ea;
       --neon:0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
       --purp:0 0 12px #b400ff88, 0 0 30px #b400ff33;
-      --border:#1a3a5c;
+      --border:#1e4570;
     }
  
-    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden}
+    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden;font-size:15px;}
+    .alert-title{font-size:.97rem!important;}
+    .alert-meta{font-size:.76rem!important;}
+    .alert-desc{font-size:.85rem!important;}
+    .nav-item{font-size:.95rem!important;}
     .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.035) 1px,transparent 1px);background-size:40px 40px;animation:gridScroll 25s linear infinite}
     @keyframes gridScroll{100%{background-position:40px 40px}}
     .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}

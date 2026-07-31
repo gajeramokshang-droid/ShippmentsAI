@@ -18,12 +18,20 @@
       --turq:   #00ffc3;
       --neon:   0 0 12px #00d4ff88, 0 0 30px #00d4ff33;
       --purp:   0 0 12px #b400ff88, 0 0 30px #b400ff33;
-      --text:   #c8e6f5;
-      --dim:    #6a9bbf;
-      --border: #1a3a5c;
+      --text:   #f0f8ff;
+      --dim:    #b8d4ea;
+      --border: #1e4570;
     }
 
-    html, body { height: 100%; background: var(--navy); font-family: 'Rajdhani', sans-serif; color: var(--text); overflow-x: hidden; }
+    html, body { height: 100%; background: var(--navy); font-family: 'Rajdhani', sans-serif; color: var(--text); overflow-x: hidden; font-size: 15px; }
+    /* Bigger table text for readability */
+    .ship-table td { font-size: 14px; padding: 14px 20px; }
+    .ship-table th { font-size: 12px; padding: 14px 20px; }
+    .nav-item { font-size: 0.95rem; }
+    .kpi-value { font-size: 1.8rem !important; }
+    .kpi-label { font-size: 0.78rem !important; letter-spacing: 2px; }
+    .alert-content .alert-title { font-size: 0.95rem; }
+    .panel-title { font-size: 0.85rem; }
 
     /* Grid background */
     .grid-bg {
@@ -279,7 +287,7 @@
       text-transform: uppercase;
       border-bottom: 1px solid var(--border);
     }
-    .ship-table td { padding: 12px 20px; font-size: .87rem; border-bottom: 1px solid rgba(26,58,92,.4); }
+    .ship-table td { padding: 12px 20px; font-size: 14px; border-bottom: 1px solid rgba(26,58,92,.4); }
     .ship-table tr:last-child td { border-bottom: none; }
     .ship-table tr:hover td { background: rgba(0,212,255,.03); }
 
