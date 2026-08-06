@@ -18,7 +18,7 @@
       --border:#1e4570;
     }
  
-    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow-x:hidden;font-size:15px;}
+    html,body{height:100%;background:var(--navy);font-family:'Rajdhani',sans-serif;color:var(--text);overflow:hidden;font-size:15px;}
     .alert-title{font-size:.97rem!important;}
     .alert-meta{font-size:.76rem!important;}
     .alert-desc{font-size:.85rem!important;}
@@ -30,7 +30,7 @@
     .orb2{width:600px;height:600px;background:rgba(180,0,255,.06);bottom:-200px;right:-200px}
     .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
     /* TOPBAR */
-    .topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(11,30,53,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(11,30,53,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
     .brand{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;letter-spacing:4px;color:var(--cyan);text-shadow:var(--neon)}
     .brand span{color:var(--purple)}
     .topbar-center{display:flex;align-items:center;gap:6px;font-size:.72rem;letter-spacing:2px;color:var(--dim)}
@@ -58,16 +58,10 @@
     background: rgba(11,30,53,.7);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 24px 32px;
+    padding: 38px 30px;
     position: relative;
-    overflow: hidden; /* Kept for masking */
+    overflow: hidden;
     backdrop-filter: blur(10px);
-    
-    /* 🚀 ADD THESE THREE LINES TO FIX THE CLIPPING BUG */
-    will-change: transform, opacity;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-
     animation: slideIn .6s cubic-bezier(.22,1,.36,1) both;
     display: flex;
     align-items: center;
@@ -76,7 +70,7 @@
     gap: 16px;
 }    .page-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--turq))}
     @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-    .page-header h1{font-family:'Orbitron',monospace;font-size:1.3rem;letter-spacing:3px}
+    .page-header h1{font-family:'Orbitron',monospace;font-size:1.1rem;letter-spacing:3px}
     .page-header h1 span{color:var(--cyan);text-shadow:var(--neon)}
     .page-header p{color:var(--dim);font-size:.88rem;letter-spacing:1px;margin-top:4px}
     .header-actions{display:flex;gap:10px}
@@ -177,9 +171,7 @@
         <span class="nav-icon">🗺️</span> Live Map
     </a>
 
-    <a class="nav-item" href="#">
-        <span class="nav-icon">🚚</span> Fleet
-    </a>
+  
 
     <div class="sidebar-section-title">ANALYTICS</div>
 
@@ -187,9 +179,7 @@
         <span class="nav-icon">📊</span> Analytics
     </a>
 
-    <a class="nav-item" href="#">
-        <span class="nav-icon">🤖</span> AI Predictor
-    </a>
+ 
 
     <a class="nav-item" href="{% url 'alerts' %}">
         <span class="nav-icon">⚠️</span> Alerts
@@ -201,9 +191,6 @@
         <span class="nav-icon">⚙️</span> Settings
     </a>
 
-    <a class="nav-item" href="#">
-        <span class="nav-icon">🔐</span> Security
-    </a>
 </nav>
 
   <main class="content">
@@ -320,7 +307,7 @@
           '<div class="alert-desc">'+a.desc+'</div>'+
           '<div class="alert-actions">'+actions+'</div>'+
         '</div>'+
-        '<div class="alert-timestamp">'+a.time+'</div>'+
+        '<div class="alert-timestamp">'+(a.time||new Date().toLocaleTimeString('en-GB',{hour12:false}).slice(0,5))+'</div>'+
         '</div>';
     }).join('')||'<div style="text-align:center;padding:40px;color:var(--dim);font-size:.85rem;letter-spacing:1px">No alerts match this filter</div>';
   }
