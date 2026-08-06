@@ -201,6 +201,7 @@ export default function LiveMapView() {
 
   //downside  Runs once on page open. Calls Django, stores shipments, increments mapKey to re-create the map centred on real data.
   /* ── Fetch from backend ─────────────────────────────────────────────── */
+  
   useEffect(() => {
     (async () => {
       try {
@@ -221,6 +222,7 @@ export default function LiveMapView() {
       }
     })();
   }, []);
+
 
   const active = shipments.filter(s => s.status !== 'Delivered');
   const shown  = filter === 'All' ? active : active.filter(s => s.status === filter);

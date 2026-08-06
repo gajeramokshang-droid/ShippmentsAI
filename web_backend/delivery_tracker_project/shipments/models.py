@@ -36,6 +36,7 @@ class Shipment(models.Model):
         - current time has passed the ETA
         - shipment is NOT yet delivered
         """
+        
         if self.planned_eta and self.status not in ('Delivered',):
             return timezone.now() > self.planned_eta
         return False

@@ -256,3 +256,43 @@ export default function ShipmentsView() {
     </div>
   );
 }
+
+
+
+
+// Page loads
+//       │
+//       ▼
+// fetchShipments()
+//       │
+//       ▼
+// GET /api/shipments/
+//       │
+//       ▼
+// Receive shipment list
+//       │
+//       ▼
+// Store in React state
+//       │
+//       ▼
+// Display table
+//       │
+//       ├── User searches → Filter rows
+//       ├── User selects status → Filter rows
+//       ├── User clicks Refresh → Fetch again
+//       └── User clicks + NEW SHIPMENT
+//                     │
+//                     ▼
+//           Open drawer form
+//                     │
+//                     ▼
+//           Save to Django backend
+//                     │
+//                     ▼
+//            handleSave()
+//                     │
+//                     ▼
+//           fetchShipments()
+//                     │
+//                     ▼
+//           Table updates automatically

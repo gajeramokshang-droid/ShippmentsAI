@@ -397,15 +397,15 @@
             </defs>
             <circle class="donut-bg" cx="60" cy="60" r="46"/>
             <circle id="donutFill" class="donut-fill" cx="60" cy="60" r="46" stroke="url(#donutGrad)" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 60 60)"/>
-            <text class="donut-label" x="60" y="56">78%</text>
+            <text class="donut-label" id="donutPct" x="60" y="56">0%</text>
             <text class="donut-sub" x="60" y="72">EFFICIENCY</text>
           </svg>
           <div style="flex:1">
             <div class="hbar-wrap" style="padding:0">
-              <div class="hbar-row"><span class="hbar-label">AI ROUTING</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--turq),var(--cyan))" data-w="92"></div></div><span class="hbar-pct">92%</span></div>
-              <div class="hbar-row"><span class="hbar-label">LOAD OPT.</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--purple))" data-w="78"></div></div><span class="hbar-pct">78%</span></div>
-              <div class="hbar-row"><span class="hbar-label">IDLE REDUC.</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--purple),#ff6b8a)" data-w="64"></div></div><span class="hbar-pct">64%</span></div>
-              <div class="hbar-row"><span class="hbar-label">ECO DRIVING</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ffb700,var(--turq))" data-w="85"></div></div><span class="hbar-pct">85%</span></div>
+              <div class="hbar-row"><span class="hbar-label">AI ROUTING</span><div class="hbar-track"><div id="bar-ai" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--turq),var(--cyan))" data-w="92"></div></div><span class="hbar-pct" id="pct-ai">92%</span></div>
+              <div class="hbar-row"><span class="hbar-label">LOAD OPT.</span><div class="hbar-track"><div id="bar-load" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--purple))" data-w="78"></div></div><span class="hbar-pct" id="pct-load">78%</span></div>
+              <div class="hbar-row"><span class="hbar-label">IDLE REDUC.</span><div class="hbar-track"><div id="bar-idle" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--purple),#ff6b8a)" data-w="64"></div></div><span class="hbar-pct" id="pct-idle">64%</span></div>
+              <div class="hbar-row"><span class="hbar-label">ECO DRIVING</span><div class="hbar-track"><div id="bar-eco" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ffb700,var(--turq))" data-w="85"></div></div><span class="hbar-pct" id="pct-eco">85%</span></div>
             </div>
           </div>
         </div>
@@ -418,12 +418,12 @@
           <button class="panel-action">VS BASELINE</button>
         </div>
         <div>
-          <div class="metric-row"><span class="metric-label">Avg Delivery Time</span><span class="metric-value" style="color:var(--cyan)">4.2h</span></div>
+          <div class="metric-row"><span class="metric-label">Avg Delivery Time</span><span class="metric-value" id="ts-avg" style="color:var(--cyan)">—</span></div>
           <div class="metric-row"><span class="metric-label">Baseline (Manual)</span><span class="metric-value" style="color:var(--dim)">6.8h</span></div>
-          <div class="metric-row"><span class="metric-label">Time Saved / Shipment</span><span class="metric-value" style="color:var(--turq)">&#x25BC; 2.6h</span></div>
-          <div class="metric-row"><span class="metric-label">Total Hours Saved</span><span class="metric-value" style="color:var(--turq)">1,248h</span></div>
-          <div class="metric-row"><span class="metric-label">Cost Efficiency Gain</span><span class="metric-value" style="color:var(--turq)">+38.2%</span></div>
-          <div class="metric-row"><span class="metric-label">Carbon Reduction</span><span class="metric-value" style="color:var(--turq)">14.7 tCO&#x2082;</span></div>
+          <div class="metric-row"><span class="metric-label">Time Saved / Shipment</span><span class="metric-value" id="ts-saved" style="color:var(--turq)">—</span></div>
+          <div class="metric-row"><span class="metric-label">Total Hours Saved</span><span class="metric-value" id="ts-total" style="color:var(--turq)">—</span></div>
+          <div class="metric-row"><span class="metric-label">Cost Efficiency Gain</span><span class="metric-value" id="ts-cost" style="color:var(--turq)">—</span></div>
+          <div class="metric-row"><span class="metric-label">Shipments Delivered</span><span class="metric-value" id="ts-delivered" style="color:var(--turq)">—</span></div>
         </div>
       </div>
 
@@ -434,10 +434,10 @@
           <button class="panel-action">34 VEHICLES</button>
         </div>
         <div class="hbar-wrap">
-          <div class="hbar-row"><span class="hbar-label" style="width:80px">ACTIVE</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--turq))" data-w="71"></div></div><span class="hbar-pct">71%</span></div>
-          <div class="hbar-row"><span class="hbar-label" style="width:80px">IDLE</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ffb700,#ff6b8a)" data-w="18"></div></div><span class="hbar-pct">18%</span></div>
-          <div class="hbar-row"><span class="hbar-label" style="width:80px">MAINTENANCE</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--purple),var(--cyan))" data-w="9"></div></div><span class="hbar-pct">9%</span></div>
-          <div class="hbar-row"><span class="hbar-label" style="width:80px">OFFLINE</span><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ff6b8a,var(--purple))" data-w="2"></div></div><span class="hbar-pct">2%</span></div>
+          <div class="hbar-row"><span class="hbar-label" style="width:80px">ACTIVE</span><div class="hbar-track"><div id="fu-active" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--turq))" data-w="71"></div></div><span class="hbar-pct" id="fu-active-pct">71%</span></div>
+          <div class="hbar-row"><span class="hbar-label" style="width:80px">IDLE</span><div class="hbar-track"><div id="fu-idle" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ffb700,#ff6b8a)" data-w="18"></div></div><span class="hbar-pct" id="fu-idle-pct">18%</span></div>
+          <div class="hbar-row"><span class="hbar-label" style="width:80px">MAINTENANCE</span><div class="hbar-track"><div id="fu-maint" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,var(--purple),var(--cyan))" data-w="9"></div></div><span class="hbar-pct" id="fu-maint-pct">9%</span></div>
+          <div class="hbar-row"><span class="hbar-label" style="width:80px">OFFLINE</span><div class="hbar-track"><div id="fu-offline" class="hbar-fill" style="width:0%;background:linear-gradient(90deg,#ff6b8a,var(--purple))" data-w="2"></div></div><span class="hbar-pct" id="fu-offline-pct">2%</span></div>
         </div>
         <div style="border-top:1px solid var(--border);padding:14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div style="text-align:center"><div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--cyan)">24</div><div style="font-size:.65rem;letter-spacing:2px;color:var(--dim)">ACTIVE NOW</div></div>
@@ -454,7 +454,78 @@
   updateClock();setInterval(updateClock,1000);
   var stored=localStorage.getItem('shipai_user');
   if(stored){var u=JSON.parse(stored);document.getElementById('avatarInitial').textContent=u.name.charAt(0).toUpperCase();}
-  function logout(){if(confirm('Terminate session and return to login?'))window.location.href='login.html';}
+  function logout(){if(confirm('Terminate session and return to login?'))window.location.href='/login/';}
+
+
+  function counter(id,target,suf,dur){
+    var el=document.getElementById(id);
+    if(!el)return;
+    var start=0,step=target/(dur/16);
+    var iv=setInterval(function(){start=Math.min(start+step,target);el.textContent=Math.floor(start)+suf;if(start>=target)clearInterval(iv);},16);
+  }
+
+  function setBar(barId,pctId,val){
+    var bar=document.getElementById(barId);
+    var pct=document.getElementById(pctId);
+    if(bar){bar.dataset.w=val;setTimeout(function(){bar.style.width=val+'%';},450);}
+    if(pct){pct.textContent=val+'%';}
+  }
+
+  /* ── Single fetch — updates KPIs + Fuel + Time + Fleet all from real database ── */
+  fetch('/api/analytics/')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      /* KPI cards */
+      counter('ak1', data.total,        '',  1200);
+      counter('ak2', data.on_time_rate, '%', 1000);
+      counter('ak3', data.in_transit,   '',  1400);
+      counter('ak4', data.delayed,      '',  1200);
+      if(data.delayed > 0){
+        document.getElementById('ak4').style.color = '#ff4d4f';
+        document.getElementById('ak4').style.textShadow = '0 0 10px #ff4d4f88';
+      }
+
+      /* Fuel Efficiency donut */
+      var eff = data.fuel_efficiency || data.on_time_rate || 0;
+      setTimeout(function(){
+        var d=document.getElementById('donutFill');
+        if(d){d.style.transition='stroke-dashoffset 1.5s cubic-bezier(.22,1,.36,1)';d.style.strokeDashoffset=289*(1-eff/100);}
+        var lbl=document.getElementById('donutPct');
+        if(lbl){lbl.textContent=Math.round(eff)+'%';}
+      },400);
+      setBar('bar-ai',   'pct-ai',   data.ai_routing  || 0);
+      setBar('bar-load', 'pct-load', data.load_opt    || 0);
+      setBar('bar-idle', 'pct-idle', data.idle_reduc  || 0);
+      setBar('bar-eco',  'pct-eco',  data.eco_driving || 0);
+
+      /* Time Savings */
+      function ts(id,val){var el=document.getElementById(id);if(el)el.textContent=val;}
+      ts('ts-avg',       (data.avg_delivery_time||'—')+'h');
+      ts('ts-saved',     data.time_saved>0?'▼ '+data.time_saved+'h':'—');
+      ts('ts-total',     data.total_hours_saved?data.total_hours_saved+'h':'—');
+      ts('ts-cost',      data.cost_efficiency>0?'+'+data.cost_efficiency+'%':'—');
+      ts('ts-delivered', data.delivered+' delivered');
+
+      /* Fleet Utilization */
+      setBar('fu-active',  'fu-active-pct',  data.active_pct      || 0);
+      setBar('fu-idle',    'fu-idle-pct',    data.idle_pct        || 0);
+      setBar('fu-maint',   'fu-maint-pct',   data.maintenance_pct || 0);
+      setBar('fu-offline', 'fu-offline-pct', data.offline_pct     || 0);
+    })
+    .catch(function(){
+      document.getElementById('ak1').textContent='OFFLINE';
+      document.getElementById('ak1').style.fontSize='1rem';
+      document.getElementById('ak1').style.color='#6a9bbf';
+    });
+
+  var pd=document.getElementById('periodBtn');
+  var periods=['LAST 30 DAYS','LAST 7 DAYS','LAST 90 DAYS','THIS YEAR'];var pi=0;
+  if(pd){pd.addEventListener('click',function(){pi=(pi+1)%periods.length;pd.textContent='&#x1F4C5; '+periods[pi];});}
+
+</script>
+{% include 'chatbot.html' %}
+</body>
+</html>
 
 
   function counter(id,target,suf,dur){
