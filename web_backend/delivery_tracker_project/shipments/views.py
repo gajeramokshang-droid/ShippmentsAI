@@ -135,7 +135,7 @@ def api_shipments(request):
 
 
 
-# "We built a custom REST API using Django. It has two endpoints — a GET endpoint that returns all shipments as JSON with automatic delay detection, 
+# "We built a custom REST API using Django. It has two endpoints — a GET endpoint that returns all shipments as JSON with automatic delay detection,
 # and a POST endpoint that accepts new shipment data from the frontend form and saves it to the SQLite database.
 #  The API is consumed by both the Django template pages and the React frontend."
 
@@ -146,6 +146,7 @@ def api_chatbot(request):
     GET /api/chatbot/?message=...
     Rule-based chatbot that answers questions using the real database.
     """
+
 
     import re
     msg = request.GET.get('message', '').strip().lower()

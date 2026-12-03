@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>ShipmentsAI &mdash; Shipments</title>
   <meta name="description" content="Active shipment tracking, live map, and detail view for ShipmentsAI." />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -301,14 +302,29 @@
 .form-input::placeholder {
   color: rgba(200, 230, 245, 0.55);
 }
-
 .form-select {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236a9bbf' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  -webkit-appearance: none;
+  color-scheme: dark;
+  background-color: #071428;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2300d4ff' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 36px;
+}
+/* Force dark background on all dropdown options */
+.form-select option {
+  background-color: #071428 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.form-select option:hover,
+.form-select option:checked {
+  background-color: rgba(0,212,255,0.2) !important;
+  color: #00d4ff !important;
 }
 
 .form-row {
@@ -362,11 +378,11 @@
     width: 100%;
     right: -100%;
   }
-  
+
   .new-shipment-sidebar.active {
     transform: translateX(100%);
   }
-  
+
   .form-row {
     grid-template-columns: 1fr;
   }
@@ -395,12 +411,12 @@
     </a>
     <a class="nav-item" href="{% url 'live_map' %}">
         <span class="nav-icon">🗺️</span> Live Map
-  
+
     <div class="sidebar-section-title">ANALYTICS</div>
     <a class="nav-item" href="{% url 'analytics' %}">
         <span class="nav-icon">📊</span> Analytics
     </a>
-   
+
     <a class="nav-item" href="{% url 'alerts' %}">
         <span class="nav-icon">⚠️</span> Alerts
     </a>
@@ -408,7 +424,7 @@
     <a class="nav-item" href="{% url 'settings' %}">
         <span class="nav-icon">⚙️</span> Settings
     </a>
-   
+
 </nav>
 
   <main class="content">
@@ -494,7 +510,7 @@
         <label class="form-label">Booking ID</label>
         <input type="text" class="form-input" id="bookingId" placeholder="Enter Booking ID" required />
       </div>
-      
+
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Origin</label>
@@ -527,7 +543,7 @@
           <option value="Delivered">✅ Delivered</option>
         </select>
       </div>
-      
+
       <div class="form-group">
         <label class="form-label">Cargo Type</label>
         <select class="form-select" id="cargoType" required>
@@ -546,12 +562,66 @@
           <option value="Machinery">Machinery</option>
         </select>
       </div>
-      
+
       <div class="form-group">
         <label class="form-label">Vehicle Type</label>
-        <input type="text" class="form-input" id="vehicleType" placeholder="Enter Vehicle Type" required />
+        <select class="form-select" id="vehicleType" required onchange="updateRouteType(this.value)">
+          <option value="" disabled selected>Select Vehicle Type</option>
+          <option value="car">🚗 Car</option>
+          <option value="bus">🚌 Bus</option>
+          <option value="truck">🚛 Truck</option>
+          <option value="flight">✈️ Flight</option>
+          <option value="ship">🚢 Ship</option>
+        </select>
       </div>
-      
+
+      <div class="form-group">
+        <label class="form-label">Route Type</label>
+        <select class="form-select" id="transportMode" required>
+          <option value="" disabled selected>— Select Vehicle Type first —</option>
+        </select>
+        <script>
+            const vehicleType = document.getElementById("vehicleType");
+            const transportMode = document.getElementById("transportMode");
+
+            vehicleType.addEventListener("change", function () {
+
+              const type = this.value;
+
+              transportMode.innerHTML =
+                '<option value="">-- Select Transport Mode --</option>';
+
+              transportMode.disabled = true;
+
+              if (type === "car" || type === "bus" || type === "truck") {
+
+                transportMode.innerHTML += `
+            <option value="on-road">On-Road</option>
+        `;
+
+              }
+              else if (type === "flight") {
+
+                transportMode.innerHTML += `
+            <option value="air">Air</option>
+        `;
+
+              }
+              else if (type === "ship") {
+
+                transportMode.innerHTML += `
+            <option value="water">Water</option>
+        `;
+
+              }
+
+              if (type) {
+                transportMode.disabled = false;
+              }
+            });
+          </script>
+      </div>
+
       <div class="form-group">
         <label class="form-label">Carrier</label>
         <select class="form-select" id="carrier" required>
@@ -570,12 +640,12 @@
           <option value="First Flight">First Flight</option>
         </select>
       </div>
-      
+
       <div class="form-group">
         <label class="form-label">Planned ETA</label>
         <input type="text" class="form-input" id="plannedEta" placeholder="Enter Planned ETA (e.g., 2h 30m)" required />
       </div>
-      
+
       <button type="submit" class="btn-submit">&#x2713; CREATE SHIPMENT</button>
       <button type="button" class="btn-cancel" onclick="closeNewShipmentSidebar()">&#x2717; CANCEL</button>
     </form>
@@ -594,13 +664,13 @@
     document.getElementById('newShipmentSidebar').classList.add('active');
     document.getElementById('sidebarOverlay').classList.add('active');
   }
-  
+
   function closeNewShipmentSidebar() {
     document.getElementById('newShipmentSidebar').classList.remove('active');
     document.getElementById('sidebarOverlay').classList.remove('active');
     document.getElementById('newShipmentForm').reset();
   }
-  
+
   function handleNewShipment(event) {
     event.preventDefault();
     const bookingId   = document.getElementById('bookingId').value.trim();
@@ -918,5 +988,5 @@
 </script>
 {% include 'chatbot.html' %}
 </body>
-</html>   
+</html>
 
