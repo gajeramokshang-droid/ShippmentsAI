@@ -3,7 +3,10 @@ import React, { useState } from 'react';
 export default function SettingsView() {
   const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"username":"admin","role":"manager"}');
   const [webhookUrl, setWebhookUrl] = useState('https://api.supplychain.internal/hooks');
-  const [apiEndpoint, setApiEndpoint] = useState('http://localhost:8000');
+  const [apiEndpoint, setApiEndpoint] = useState(
+  process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000'
+);
+
   const [saved, setSaved] = useState(false);
 
   const handleSaveSettings = () => {

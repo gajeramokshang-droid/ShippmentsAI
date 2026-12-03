@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './LiveMapView.css';
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
 /* ── Fix webpack-broken Leaflet default icons ─────────────────────────── */
 delete L.Icon.Default.prototype._getIconUrl;
@@ -108,7 +109,7 @@ const getCoords = (dest) => {
 };
 
 
-// Auto-centres the map on where your actual shipments are. If you have shipments in Mumbai and Delhi, 
+// Auto-centres the map on where your actual shipments are. If you have shipments in Mumbai and Delhi,
 // map centres between them. If you add Rome, it zooms out to show all three.
 const mapCenter = (list) => {
   if (!list.length) return [20, 0]; // world center
@@ -201,11 +202,11 @@ export default function LiveMapView() {
 
   //downside  Runs once on page open. Calls Django, stores shipments, increments mapKey to re-create the map centred on real data.
   /* ── Fetch from backend ─────────────────────────────────────────────── */
-  
+
   useEffect(() => {
     (async () => {
       try {
-        const res  = await fetch('http://127.0.0.1:8000/api/shipments/', { headers:{ Accept:'application/json' } });
+        const res  = await fetch(`${API_URL}/api/shipments/`, { headers:{ Accept:'application/json' } });
         if (!res.ok) throw new Error();
         const data = await res.json();
         const list = data.shipments?.length ? data.shipments : DEFAULT_SHIPMENTS;

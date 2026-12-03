@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './NewShipmentDrawer.css';
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
 /* ── Constants ─────────────────────────────────────────── */
 const CARGO_TYPES = [
@@ -108,7 +109,7 @@ export default function NewShipmentDrawer({ isOpen, onClose, onSave }) {
     setSaving(true);
 
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/shipments/', {
+      const res = await fetch(`${API_URL}/api/shipments/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
